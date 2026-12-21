@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://openrouter.ai; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>AdaptAI — Development workspace</title>
   <style>*{box-sizing:border-box}
 :root{--bg:#101a29;--side:#152234;--panel:#112033;--surface:#1b2b3e;--surface2:#203348;--border:#2b4054;--text:#e9edf3;--muted:#91a5bb;--subtle:#718aa4;--accent:#50d3ba;--accent-soft:#1c494a;--accent-text:#062922;--red:#ffa99d;--shadow:#070d187a;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
@@ -69,13 +69,13 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
 .dock-tabs{overflow-x:auto;scrollbar-width:thin;min-width:0}.dock-tabs button{flex-shrink:0}
 @media(max-width:960px){.topbar{padding:0 10px;gap:8px}.brand small{display:none}.brand{font-size:20px}.mark{width:29px;height:29px}.workspace-name{display:none}.top-actions{margin-left:auto}.panel-toggle{padding:6px}.preview-mode{margin-left:0!important}}
 @media(max-width:650px){.brand{display:none}.topbar{padding:0 5px;gap:4px}.top-actions{gap:3px}.top-actions .secondary,.top-actions .primary{padding:6px;font-size:11px}.panel-toggle{font-size:11px;padding:5px}.preview-mode{display:none}}
-</style>
+.provider-connect{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:11px;padding:0;text-align:right;white-space:normal;cursor:pointer}</style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>BROWSER PREVIEW</small></span></div>
     <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <span class="preview-mode" title="Desktop and AI services are simulated. HTTPS websites in Workbench are live when embedding is supported.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
+    <span class="preview-mode" id="previewMode" title="Desktop tools are simulated. OpenRouter AI becomes live when you connect an API key.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
   </header>
   <div class="layout" id="layout">
     <aside class="sidebar" id="projectsSidebar">
@@ -114,7 +114,7 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
             <button type="submit" id="sendBtn" class="send" title="Send message" aria-label="Send message">↑</button>
           </div>
         </form>
-        <div class="compose-note">Simulated AI and tools. <span id="providerState">Provider not configured</span></div>
+        <div class="compose-note">Live AI requires an OpenRouter key. Desktop tools are simulated. <button type="button" id="providerState" class="provider-connect" title="Configure OpenRouter API key">Connect OpenRouter</button></div>
       </div>
     </main>
     <div class="panel-divider" id="rightDivider" role="separator" aria-label="Resize workbench" aria-orientation="vertical" aria-controls="dock" tabindex="0" title="Drag to resize · double-click to hide"></div><section class="dock" id="dock">
@@ -171,11 +171,11 @@ Open a project to run commands in its directory.
   </div>
   <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.3</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
   <dialog id="settingsDialog"><form id="settingsForm" class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">PREFERENCES</span><h2>AI provider</h2></div><button type="button" class="tool-button" data-close="settingsDialog">×</button></div>
-    <p>Choose OpenRouter as the gateway to discover and route between models, or configure another compatible service. Keys stay in the desktop main process.</p>
-    <button id="cloudSettings" type="button" class="secondary">Cloud execution settings</button><div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary">Use OpenAI</button></div><label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
+    <p>Connect directly to OpenRouter for live AI responses. This hosted preview holds your key in memory only until reload or clear. Use a newly generated, low-limit key rather than your primary key. Real requests may incur charges; project/chat context is sent to the selected provider.</p>
+    <button id="cloudSettings" type="button" class="secondary">Cloud execution settings</button><div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary" disabled title="Custom gateways require AdaptAI Desktop">Custom gateway (desktop)</button></div><label>API base URL<input id="providerUrl" type="url" readonly required placeholder="https://api.openai.com/v1"></label>
     <label>Default model identifier<input id="providerModel" required placeholder="openrouter/auto"></label>
-    <label>API key (optional for local providers)<input id="providerKey" type="password" autocomplete="off" placeholder="API key"></label>
-    <label class="check"><input type="checkbox" id="clearKey"> Forget stored API key</label>
+    <label>OpenRouter API key<input id="providerKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-or-v1-…"></label>
+    <label class="check"><input type="checkbox" id="clearKey"> Clear session API key</label>
     <div id="keyStatus" class="pane-status"></div><button id="openRouterKeys" type="button" class="secondary">OpenRouter API keys</button>
     <label>Appearance<select id="themeSelect"><option value="dark">Midnight</option><option value="light">Daylight</option></select></label>
     <div class="dialog-actions"><button type="button" class="secondary" data-close="settingsDialog">Cancel</button><button class="primary" type="submit">Save preferences</button></div>
@@ -237,7 +237,35 @@ Open a project to run commands in its directory.
 const S='adaptai-preview-v03:',read=(k,d)=>{try{return JSON.parse(localStorage.getItem(S+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(S+k,JSON.stringify(v))}catch{}},clone=x=>JSON.parse(JSON.stringify(x)),id=()=>crypto.randomUUID(),wait=(m=220)=>new Promise(r=>setTimeout(r,m)),events={};
 const emit=(name,arg)=>(events[name]||[]).forEach(f=>f(arg));
 const seed={id:'demo-linux',name:'AdaptAI · demo',root:'/workspace/Adaptai',kind:'cloud',repo:'cosudm/Adaptai',base:'main',conversationId:'demo-chat',pinned:true,environment:{state:'running',branch:'adaptai/demo-chat',sandboxId:'preview-only',audit:[{event:'Demo initialized',detail:'No remote compute was provisioned',at:Date.now()}]}};
-let projects=read('projects',[seed]),config=read('config',{endpoint:'https://openrouter.ai/api/v1',model:'openrouter/auto',hasKey:true,encrypted:false});
+let projects=read('projects',[seed]),config={endpoint:'https://openrouter.ai/api/v1',model:read('config',{}).model||'openrouter/auto',hasKey:false,encrypted:false};
+if(config.model.startsWith('demo/'))config.model='openrouter/auto';
+let sessionKey='',liveCatalog=null;
+const ORIGIN='https://openrouter.ai/api/v1';
+async function routerRequest(path,body,key=''){
+  const headers={Accept:'application/json'};if(key)headers.Authorization='Bearer '+key;if(body)headers['Content-Type']='application/json';
+  let response;try{response=await fetch(ORIGIN+path,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(120000)})}catch(e){throw Error('Could not reach OpenRouter from this browser. Check connectivity or use AdaptAI Desktop.')};
+  let data;try{data=await response.json()}catch{throw Error('OpenRouter returned an unreadable response (HTTP '+response.status+').')}
+  if(!response.ok||data.error)throw Error('OpenRouter request failed (HTTP '+response.status+'). '+(response.status===401?'Check your API key.':response.status===402?'Check your account credits and key limit.':response.status===429?'Rate limit reached.':'Check the selected model and provider.'));
+  return data;
+}
+const finite=v=>v==null||v===''?null:Number.isFinite(Number(v))?Number(v):null;
+async function getLiveModels(force){
+  if(liveCatalog&&!force)return liveCatalog;
+  const data=await routerRequest('/models');
+  if(!Array.isArray(data.data))throw Error('OpenRouter did not return a model list.');
+  const list=data.data.map(m=>{const prompt=finite(m.pricing?.prompt),completion=finite(m.pricing?.completion);return {id:m.id,name:m.name||m.id,author:m.id.split('/')[0],context:finite(m.context_length),tools:Array.isArray(m.supported_parameters)?m.supported_parameters.includes('tools'):null,free:prompt===0&&completion===0,prompt,completion}});
+  return liveCatalog={data:list,fetchedAt:Date.now(),live:true};
+}
+async function runLiveChat(messages,route){
+  if(!sessionKey)throw Error('Add your OpenRouter API key in Settings.');
+  const ordered=[route.model,...(route.fallbacks||[])].filter(x=>x&&!x.startsWith('demo/'));
+  if(!ordered.length)throw Error('Choose a real OpenRouter model in the model selector.');
+  const body={messages:messages.filter(m=>['system','user','assistant'].includes(m.role)&&m.content).map(m=>({role:m.role,content:m.content})),stream:false,...(ordered.length>1?{models:ordered}:{model:ordered[0]})};
+  if(route.provider&&!route.provider.startsWith('demo-'))body.provider=route.strict?{only:[route.provider],allow_fallbacks:false}:{order:[route.provider]};
+  const data=await routerRequest('/chat/completions',body,sessionKey),m=data.choices?.[0]?.message,u=data.usage||{};
+  if(!m||typeof m.content!=='string')throw Error('The selected model did not return a text response.');
+  return {role:'assistant',content:m.content,live:true,requestedModel:route.model,gateway:route.gateway,usage:{model:data.model||route.model,provider:data.provider||'OpenRouter',prompt:finite(u.prompt_tokens),completion:finite(u.completion_tokens),total:finite(u.total_tokens),cost:finite(u.cost)}};
+}
 const samples={'README.md':'# AdaptAI Desktop\n\nBrowser preview — demonstration workspace.\n\n- Chat with configurable model routing\n- Isolated Linux session lifecycle\n- Files, terminal, and Git tools\n','package.json':'{\n  "name": "adaptai",\n  "version": "0.3.0",\n  "scripts": { "start": "electron ." }\n}\n','src/main.cjs':'// AdaptAI desktop entry point (illustrative)\nconst { app, BrowserWindow } = require("electron");\napp.whenReady().then(() => {\n  const win = new BrowserWindow({ width: 1440, height: 900 });\n  win.loadFile("src/index.html");\n});\n','src/renderer.js':'// Sample workspace file\nconst workspace = { name: "AdaptAI", mode: "cloud" };\nconsole.log(workspace);\n','src/styles.css':':root { --accent: #50d3ba; --background: #101a29; }\nbody { margin: 0; background: var(--background); }\n'};
 let trees=read('trees',{}),dirs=read('dirs',{}),git=read('git',{}),tabs={},activePage=null;
 function files(p){return trees[p]||(trees[p]={...samples})}function persist(){save('projects',projects);save('trees',trees);save('dirs',dirs);save('git',git)}
@@ -267,7 +295,7 @@ function renderPage(tid){
     const toolbar=document.createElement('div');toolbar.className='live-app-toolbar';
     const caption=document.createElement('span');
     const external=document.createElement('a');external.textContent='Open in browser ↗';external.target='_blank';external.rel='noopener noreferrer';
-    const frame=document.createElement('iframe');frame.className='live-app-frame';frame.title='Embedded web application';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    const frame=document.createElement('iframe');frame.className='live-app-frame';frame.title='Embedded web application';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox',sessionKey?'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox':'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     const note=document.createElement('div');note.className='live-app-note';note.textContent='If the app refuses to display or sign in, use Open in browser. This preview cannot override site framing or cookie restrictions.';
     toolbar.append(caption,external);root.append(toolbar,frame,note);host.append(root);view={root,caption,external,frame,note,url:null};previewFrames.set(tid,view);
   }
@@ -287,14 +315,14 @@ projects:{list:async()=>clone(projects),add:async()=>{const name=prompt('Name a 
 files:{list:async(p,r)=>entries(p).filter(e=>e.path.split('/').slice(0,-1).join('/')===r),find:async(p,q)=>entries(p).filter(e=>e.path.toLowerCase().includes(q.toLowerCase())),read:async(p,f)=>files(p)[f]??'',write:async(p,f,t)=>{files(p)[valid(f)]=t;persist()},create:async(p,f)=>{f=valid(f);if(f in files(p))throw Error('File exists');files(p)[f]='';persist()},mkdir:async(p,f)=>{(dirs[p]||(dirs[p]=[])).push(valid(f));persist()}},
 git:{status:async(p)=>{const g=state(p);return {status:'## '+g.branch+(g.dirty?'\n'+(g.staged?'M  ':' M ')+'src/renderer.js':''),branches:[...new Set([...g.branches,g.branch])],staged:g.dirty&&g.staged?diff:'',diff:g.dirty&&!g.staged?diff:''}},action:async(p,a,v)=>{const g=state(p);if(a==='stage')g.staged=true;if(a==='unstage')g.staged=false;if(a==='branch'||a==='switch'){g.branch=v;g.branches.push(v)}if(a==='commit'){g.dirty=false;g.staged=false}persist();return 'Demo Git action: '+a}},
 terminal:{run:async(p,t,c)=>{pending[t]=setTimeout(()=>{const cmd=c.trim(),out=cmd==='pwd'?proj(p).root:cmd==='ls'||cmd==='ls -la'?'README.md  package.json  src':cmd==='git status'?'On branch '+state(p).branch:cmd==='node --version'?'v24.0.0 (sample)':cmd==='npm run check'?'Demo check completed successfully (simulated)':cmd.startsWith('echo ')?cmd.slice(5):'Command recorded in preview. No shell process was executed.';emit('terminal:data',{id:t,text:'[demo] '+out+'\n'});emit('terminal:exit',{id:t,code:0});delete pending[t]},500)},input:async(t,v)=>emit('terminal:data',{id:t,text:'[demo input] '+v}),stop:async(t)=>{clearTimeout(pending[t]);delete pending[t];emit('terminal:exit',{id:t,code:null})}},
-browser:{open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='reload'){reloadPreviewFrame(t);return}if(a==='stop')return;if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{closePreviewFrame(t);delete tabs[t];if(activePage===t)renderPage(null)}},
-settings:{get:async()=>clone(config),save:async(v)=>{config={endpoint:v.endpoint,model:v.model,hasKey:!v.clearKey,encrypted:false};save('config',config);return clone(config)}},
-router:{catalog:async()=>{await wait();return {data:models,fetchedAt:Date.now()}},endpoints:async()=>({data:[{name:'Demo provider A',tag:'demo-a',tools:true},{name:'Demo provider B',tag:'demo-b',tools:false}]})},
+browser:{reset:async()=>{for(const tid of [...previewFrames.keys()])closePreviewFrame(tid)},open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='reload'){reloadPreviewFrame(t);return}if(a==='stop')return;if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{closePreviewFrame(t);delete tabs[t];if(activePage===t)renderPage(null)}},
+settings:{get:async()=>clone(config),save:async(v)=>{const next=String(v.key||'').trim();if(next&&!v.clearKey){if(/\s/.test(next))throw Error('Paste a valid OpenRouter key without spaces.');await routerRequest('/key',null,next);sessionKey=next;}else if(v.clearKey)sessionKey='';config={endpoint:ORIGIN,model:v.model.startsWith('demo/')?'openrouter/auto':v.model,hasKey:!!sessionKey,encrypted:false};save('config',{endpoint:ORIGIN,model:config.model});return clone(config)}},
+router:{catalog:async(force)=>{try{return await getLiveModels(force)}catch(e){if(sessionKey)throw e;return {data:models,fetchedAt:Date.now(),live:false}}},endpoints:async(model)=>{if(model.startsWith('demo/'))return {data:[]};const m=model.split('/');if(m.length!==2)return {data:[]};const result=await routerRequest('/models/'+m.map(encodeURIComponent).join('/')+'/endpoints');return {data:(result.data?.endpoints||[]).map(e=>({name:e.provider_name||e.name||e.tag,tag:e.tag||e.provider_name,tools:Array.isArray(e.supported_parameters)?e.supported_parameters.includes('tools'):null})).filter(e=>e.tag)}}},
 cloud:{config:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),configure:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),health:async()=>({provider:'Demo E2B',maxActive:3,idleMinutes:30,networkEnabled:false}),create:async(v)=>{await wait(700);return newProject({...seed,id:id(),name:v.repo.split('/').pop(),repo:v.repo,base:v.base||'main',conversationId:v.conversationId,environment:{state:'running',branch:'adaptai/'+v.conversationId.slice(0,8),sandboxId:'preview-only',audit:[{event:'Simulated provision',detail:'No external service called',at:Date.now()}]}})},action:async(p,a)=>{const e=proj(p).environment;if(a!=='status'){e.state=({pause:'paused',resume:'running',terminate:'terminated'})[a]||e.state;e.audit.push({event:'Simulated '+a,detail:'Browser-only lifecycle change',at:Date.now()});persist()}return clone(e)}},
-ai:{complete:async({messages,route,agent})=>{await wait(650);const last=messages.at(-1),asked=String(last?.content||'');const result='[Demo response — no model request sent]\n\nI can help explore the project, plan an implementation, and review changes. In this browser preview, the Files, Terminal and Changes tabs contain sample data. Try opening README.md, attaching it to a conversation, or using the model selector to configure fallback routing.';if(agent&&last?.role==='user'&&asked.toLowerCase().includes('inspect'))return {role:'assistant',content:'[Demo] I can request a file listing for this workspace.',tool_calls:[{id:id(),type:'function',function:{name:'list_files',arguments:'{"path":""}'}}],requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:60,completion:20,total:80,cost:0}};return {role:'assistant',content:result,requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:Math.ceil(asked.length/4),completion:80,total:Math.ceil(asked.length/4)+80,cost:0}}},tool:async(p,name)=>confirm('Approve simulated '+name+'? No real tool executes.')?entries(p):{error:'Declined'}}
+ai:{complete:async({messages,route,agent})=>{if(sessionKey)return runLiveChat(messages,route);await wait(650);const last=messages.at(-1),asked=String(last?.content||'');const result='[Demo response — no model request sent]\n\nI can help explore the project, plan an implementation, and review changes. In this browser preview, the Files, Terminal and Changes tabs contain sample data. Try opening README.md, attaching it to a conversation, or using the model selector to configure fallback routing.';if(agent&&last?.role==='user'&&asked.toLowerCase().includes('inspect'))return {role:'assistant',content:'[Demo] I can request a file listing for this workspace.',tool_calls:[{id:id(),type:'function',function:{name:'list_files',arguments:'{"path":""}'}}],requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:60,completion:20,total:80,cost:0}};return {role:'assistant',content:result,requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:Math.ceil(asked.length/4),completion:80,total:Math.ceil(asked.length/4)+80,cost:0}}},tool:async(p,name)=>confirm('Approve simulated '+name+'? No real tool executes.')?entries(p):{error:'Declined'}}
 };
 if(!localStorage.getItem('adaptai.project')){localStorage.setItem('adaptai.project',JSON.stringify('demo-linux'))}
-document.addEventListener('DOMContentLoaded',()=>{for(const k of ['providerKey','cloudToken']){const x=document.getElementById(k);if(x){x.disabled=true;x.placeholder='Disabled in browser preview'}}});
+document.addEventListener('DOMContentLoaded',()=>{for(const k of ['cloudToken']){const x=document.getElementById(k);if(x){x.disabled=true;x.placeholder='Disabled in browser preview'}}});
 })();</script><script>'use strict';
 const api=window.adaptai;
 const $=id=>document.getElementById(id);
@@ -332,7 +360,7 @@ function renderHeader(){
   $('workspaceIcon').textContent=p?.kind==='cloud'?'☁':'◫';renderCloudControls();
   $('termCommand').disabled=!p;
   $('runCommand').disabled=!p||!!currentTerm()?.id;
-  $('agentToggle').disabled=!p||busy;
+  $('agentToggle').disabled=!p||busy||provider.hasKey;
 }
 function renderProjects(){
   const container=$('projectList');container.replaceChildren();
@@ -421,7 +449,7 @@ function getOrCreateChat(prompt){
 function renderAttachments(){const box=$('attachments');box.replaceChildren();for(const a of attachments){const tag=el('div','attach-pill',a.path+' ');tag.append(button('×',()=>{attachments=attachments.filter(v=>v!==a);renderAttachments();},'Remove attachment'));box.append(tag);}}
 function attachFile(){const doc=selectedDoc();if(!doc){notify('Open a file in the editor first.',true);return;}attachments=attachments.filter(a=>a.path!==doc.path);attachments.push({path:doc.path,text:doc.text.slice(0,40000)});renderAttachments();notify('File context added to the next message.');}
 let busyChat=null;
-function setBusy(value,id=null){busy=value;busyChat=id;$('sendBtn').disabled=value;$('agentToggle').disabled=value||!projectId;$('promptInput').disabled=value;$('modelLabel').disabled=value;renderMessages();}
+function setBusy(value,id=null){busy=value;busyChat=id;$('sendBtn').disabled=value;$('agentToggle').disabled=value||!projectId||provider.hasKey;$('promptInput').disabled=value;$('modelLabel').disabled=value;renderMessages();}
 function usableMessage(m,route){
   if(m.role==='error')return null;
   if(m.role==='tool')return {role:'tool',tool_call_id:m.tool_call_id,content:m.content};
@@ -429,7 +457,7 @@ function usableMessage(m,route){
 }
 async function sendPrompt(text){
   if(busy||!text.trim())return;
-  const routing=effectiveRoute(),agent=$('agentToggle').checked&&!!projectId;
+  const routing=effectiveRoute(),agent=!provider.hasKey&&$('agentToggle').checked&&!!projectId;
   if(agent&&isRouter()){
     const unsupported=[routing.model,...routing.fallbacks].filter(id=>modelInfo(id)?.tools===false);
     if(unsupported.length)throw Error('Choose tool-capable models or disable Agent tools: '+unsupported.join(', '));
@@ -441,7 +469,7 @@ async function sendPrompt(text){
   attachments=[];renderAttachments();$('promptInput').value='';showArchive=false;persistChats();renderChats();setBusy(true,c.id);
   try{
     for(let step=0;step<6;step++){
-      const messages=c.messages.map(m=>usableMessage(m,routing)).filter(Boolean);
+      const messages=c.messages.filter(m=>!provider.hasKey||m.role==='user'||(m.role==='assistant'&&m.live)).map(m=>usableMessage(m,routing)).filter(Boolean);
       const answer=await api.ai.complete({messages,project:pid&&projects.some(p=>p.id===pid)?pid:null,agent,route:routing});
       answer.at=Date.now();c.messages.push(answer);c.updated=Date.now();persistChats();if(chatId===c.id)renderMessages();
       if(!answer.tool_calls?.length)break;
@@ -462,9 +490,10 @@ async function sendPrompt(text){
 }
 async function openSettings(){
   if(busy)throw Error('Wait for the active request to finish before changing gateway settings.');
+  await api.browser.reset();
   provider=await api.settings.get();$('providerUrl').value=provider.endpoint;$('providerModel').value=provider.model;$('providerKey').value='';$('clearKey').checked=false;
   $('themeSelect').value=document.documentElement.dataset.theme||'dark';
-  $('keyStatus').textContent=(provider.hasKey?'Demo provider enabled. ':'No stored API key. ')+(provider.encrypted?'System encryption available.':'Secure storage unavailable: new keys stay in memory only.');
+  $('keyStatus').textContent=(provider.hasKey?'Session key connected. ':'No session API key. ')+'Key is held only for this tab session.';
   await openDialog($('settingsDialog'));
 }
 function isRouter(){
@@ -488,9 +517,9 @@ function renderRouteSummary(){
   const route=effectiveRoute(),m=modelInfo(route.model);
   $('modelLabel').textContent=(isRouter()?'OpenRouter · ':'')+(m?.name||route.model)+(route.fallbacks.length?' +'+route.fallbacks.length:'');
   $('modelLabel').title=route.model+' · '+(route.provider||'Automatic provider')+' · '+toolsText(m?.tools)+(route.fallbacks.length?' · Fallbacks: '+route.fallbacks.join(', '):'');
-  $('providerState').textContent=isRouter()?(provider.hasKey?'OpenRouter · demo':'OpenRouter · add API key'):(provider.hasKey?'Demo provider':provider.endpoint?.includes('localhost')?'Local provider':'No API key configured');
+  $('providerState').textContent=isRouter()?(provider.hasKey?'OpenRouter · live':'Connect OpenRouter'):(provider.hasKey?'Demo provider':provider.endpoint?.includes('localhost')?'Local provider':'No API key configured');
 }
-function applyProvider(){renderRouteSummary();if(isRouter())loadCatalog(false);}
+function applyProvider(){renderRouteSummary();$('previewMode').textContent=provider.hasKey?'LIVE AI · PREVIEW':'DEMO MODE';$('agentToggle').disabled=!projectId||busy||provider.hasKey;if(provider.hasKey)$('agentToggle').checked=false;if(isRouter())loadCatalog(false);}
 async function loadCatalog(force=false){
   if(catalogLoading)return;
   catalogLoading=true;catalogError='';if(routeDraft)renderCatalog();
@@ -520,7 +549,7 @@ function renderCatalog(){
     row.append(pick,add);$('catalogList').append(row);
   }
   if(!matches.length)$('catalogList').append(el('div','empty-small',catalogLoading?'Discovering models…':catalogError?'Catalog unavailable. Enter a model ID manually.':'No matching models.'));
-  $('catalogStatus').textContent=catalogLoading?'Discovering models…':catalogError?catalogError:catalogState?.stale?'Cached catalog — refresh failed. Prices may have changed.':catalogState?'Sample catalog · '+new Date(catalogState.fetchedAt).toLocaleTimeString():'Model discovery pending';
+  $('catalogStatus').textContent=catalogLoading?'Discovering models…':catalogError?catalogError:catalogState?.stale?'Cached catalog — refresh failed. Prices may have changed.':catalogState?(catalogState.live?'Live catalog · ':'Sample catalog · ')+new Date(catalogState.fetchedAt).toLocaleTimeString():'Model discovery pending';
   updateCapability();
 }
 function renderFallbacks(){
@@ -602,7 +631,7 @@ async function openUsage(){
   const summary=$('usageSummary');summary.replaceChildren();
   for(const [label,items] of [['This conversation',records],['All saved conversations',all]]){
     const t=summarize(items),card=el('article','');
-    card.append(el('h3','',label),el('div','usage-value',t.knownCost?costText(t.cost):'—'),el('small','','API-reported cost · '+t.knownCost+' / '+t.requests+' recorded requests'),el('small','',t.knownTokens?tokenText(t.tokens)+' tokens · '+tokenText(t.knownPrompt?t.prompt:null)+' input / '+tokenText(t.knownCompletion?t.completion:null)+' output':'No reported token usage'),el('small','',t.knownTokens+' / '+t.requests+' requests report tokens'));
+    card.append(el('h3','',label),el('div','usage-value',t.knownCost?costText(t.cost):'—'),el('small','','Reported or simulated cost · '+t.knownCost+' / '+t.requests+' recorded requests'),el('small','',t.knownTokens?tokenText(t.tokens)+' tokens · '+tokenText(t.knownPrompt?t.prompt:null)+' input / '+tokenText(t.knownCompletion?t.completion:null)+' output':'No reported token usage'),el('small','',t.knownTokens+' / '+t.requests+' requests report tokens'));
     summary.append(card);
   }
   const list=$('usageHistory');list.replaceChildren();$('usageCount').textContent=records.length+' requests';
@@ -880,7 +909,7 @@ submit('cloudLaunchForm',provisionCloud);
 
 for(const id of ['addProject','openProjectTop'])bind(id,addProject);
 for(const id of ['settingsBtn','footerSettings'])bind(id,openSettings);
-bind('modelLabel',openRouting);bind('usageMeter',openUsage);
+bind('modelLabel',openRouting);bind('usageMeter',openUsage);bind('providerState',openSettings);$('settingsDialog').addEventListener('close',()=>{$('providerKey').value='';});
 bind('openRouterPreset',()=>{$('providerUrl').value='https://openrouter.ai/api/v1';$('providerModel').value='openrouter/auto';});
 bind('customPreset',()=>{$('providerUrl').value='https://api.openai.com/v1';$('providerModel').value='gpt-4.1-mini';});
 bind('openRouterKeys',async()=>{closeDialog($('settingsDialog'));await addBrowserTab('https://openrouter.ai/keys');});
@@ -916,7 +945,7 @@ for(const b of document.querySelectorAll('[data-url]'))b.addEventListener('click
 bind('attachFile',attachFile);
 submit('composer',()=>sendPrompt($('promptInput').value));
 $('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();safe(()=>sendPrompt($('promptInput').value));}});
-submit('settingsForm',async()=>{const previous=provider.endpoint;provider=await api.settings.save({endpoint:$('providerUrl').value,model:$('providerModel').value,key:$('providerKey').value,clearKey:$('clearKey').checked});if(previous!==provider.endpoint)draftRoute=null;const theme=$('themeSelect').value;document.documentElement.dataset.theme=theme;setStored('adaptai.theme',theme);applyProvider();$('providerKey').value='';closeDialog($('settingsDialog'));notify('Preferences saved.');});
+submit('settingsForm',async()=>{const previous=provider.endpoint;provider=await api.settings.save({endpoint:$('providerUrl').value,model:$('providerModel').value,key:$('providerKey').value,clearKey:$('clearKey').checked});if(previous!==provider.endpoint)draftRoute=null;const theme=$('themeSelect').value;document.documentElement.dataset.theme=theme;setStored('adaptai.theme',theme);applyProvider();$('providerKey').value='';closeDialog($('settingsDialog'));notify(provider.hasKey?'OpenRouter connected for this session.':'Preferences saved.');});
 bind('addTab',()=>addBrowserTab());
 submit('addressForm',()=>navigate($('address').value));
 submit('homeSearch',()=>navigate($('homeAddress').value));
