@@ -6,6 +6,7 @@ const methods = {
   terminal: ['run','input','stop'],
   browser: ['open','show','action','close'],
   settings: ['get','save'],
+  router: ['catalog','endpoints'],
   ai: ['complete','tool']
 };
 const api={};

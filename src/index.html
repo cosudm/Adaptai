@@ -24,7 +24,7 @@
       <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Projects stay on this device</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
     </aside>
     <main class="conversation">
-      <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div>
+      <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
       <div id="messages" class="messages">
         <div class="welcome" id="welcome">
           <div class="welcome-symbol" aria-hidden="true"><span>◆</span></div>
@@ -46,7 +46,7 @@
           <textarea id="promptInput" rows="3" placeholder="Ask AdaptAI or describe a task…" aria-label="Message"></textarea>
           <div class="composer-footer">
             <label class="switch"><input type="checkbox" id="agentToggle"><span></span> Agent tools</label>
-            <button type="button" id="modelLabel" class="model-label">Configure model</button>
+            <button type="button" id="modelLabel" class="model-label" title="Choose model, provider and fallbacks">Choose model</button>
             <button type="submit" id="sendBtn" class="send" title="Send message" aria-label="Send message">↑</button>
           </div>
         </form>
@@ -105,18 +105,46 @@ Open a project to run commands in its directory.
       </div>
     </section>
   </div>
-  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.1</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
+  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.2</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
   <dialog id="settingsDialog"><form id="settingsForm" class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">PREFERENCES</span><h2>AI provider</h2></div><button type="button" class="tool-button" data-close="settingsDialog">×</button></div>
-    <p>Connect an OpenAI-compatible chat-completions service, including local providers. Your API key is protected by the system key store where available.</p>
-    <label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
-    <label>Model identifier<input id="providerModel" required placeholder="gpt-4.1-mini"></label>
+    <p>Choose OpenRouter as the gateway to discover and route between models, or configure another compatible service. Keys stay in the desktop main process.</p>
+    <div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary">Use OpenAI</button></div><label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
+    <label>Default model identifier<input id="providerModel" required placeholder="openrouter/auto"></label>
     <label>API key (optional for local providers)<input id="providerKey" type="password" autocomplete="off" placeholder="API key"></label>
     <label class="check"><input type="checkbox" id="clearKey"> Forget stored API key</label>
-    <div id="keyStatus" class="pane-status"></div>
+    <div id="keyStatus" class="pane-status"></div><button id="openRouterKeys" type="button" class="secondary">OpenRouter API keys</button>
     <label>Appearance<select id="themeSelect"><option value="dark">Midnight</option><option value="light">Daylight</option></select></label>
     <div class="dialog-actions"><button type="button" class="secondary" data-close="settingsDialog">Cancel</button><button class="primary" type="submit">Save preferences</button></div>
   </form></dialog>
-  <dialog id="inputDialog"><form id="inputForm" class="dialog-body"><div class="dialog-title"><h2 id="inputTitle">Enter value</h2><button type="button" data-close="inputDialog" class="tool-button">×</button></div><p id="inputDescription"></p><input id="inputValue" required aria-label="Value"><div class="dialog-actions"><button type="button" data-close="inputDialog" class="secondary">Cancel</button><button type="submit" class="primary">Confirm</button></div></form></dialog>
+  <dialog id="routeDialog" class="wide-dialog">
+  <form id="routeForm" class="dialog-body route-body">
+    <div class="dialog-title"><div><span class="eyebrow">CONVERSATION ROUTING</span><h2>Choose your intelligence</h2></div><button type="button" class="tool-button" data-close="routeDialog" aria-label="Close">×</button></div>
+    <div class="route-gateway"><span id="routeGateway">OpenRouter</span><button id="routeSettings" class="secondary" type="button">Gateway settings</button></div>
+    <label>Primary model<input id="routeModel" required placeholder="openrouter/auto" autocomplete="off"></label>
+    <div id="routeCapability" class="model-caption"></div>
+    <section id="routerCatalog" class="router-catalog">
+      <div class="catalog-toolbar"><label class="side-search"><span>⌕</span><input id="modelSearch" placeholder="Search models or model authors" aria-label="Search model catalog"></label><button class="secondary" id="refreshCatalog" type="button">Refresh</button></div>
+      <div class="catalog-filters"><label class="check"><input id="freeModels" type="checkbox"> Free text models</label><label class="check"><input id="toolsModels" type="checkbox"> Tool calling</label><span id="catalogCount" class="model-caption"></span></div>
+      <div id="catalogList" class="catalog-list" role="list"></div>
+      <div class="model-caption" id="catalogStatus" role="status">Discovering OpenRouter models…</div>
+      <div class="routing-grid">
+        <div><label>Upstream provider<select id="routeProvider"><option value="">Automatic routing</option></select></label><div id="endpointsStatus" class="model-caption"></div><label class="check"><input id="strictProvider" type="checkbox"> Restrict to this provider endpoint</label></div>
+        <div><label>Fallback models <small>(up to 3)</small></label><div id="fallbackList" class="fallback-list"></div><div class="fallback-add"><input id="fallbackInput" placeholder="author/model-id" aria-label="Fallback model ID"><button type="button" class="secondary" id="addFallback">Add</button></div></div>
+      </div>
+      <p class="route-note">Catalog prices are advertised text rates per million tokens, not a spending cap. OpenRouter tries fallbacks in order; another model or provider may have different pricing. The free filter filters the catalog only.</p>
+    </section>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="routeDialog">Cancel</button><button type="submit" class="primary">Use this routing</button></div>
+  </form>
+</dialog>
+<dialog id="usageDialog" class="wide-dialog">
+  <div class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">USAGE &amp; COST</span><h2>Intelligence usage</h2></div><button class="tool-button" type="button" data-close="usageDialog" aria-label="Close">×</button></div>
+    <p>Recorded response usage from your local conversations, including individual agent turns. Costs are API-reported; unreported or failed requests may still incur charges.</p>
+    <div class="usage-summary" id="usageSummary"></div><div class="usage-heading"><h3>Current conversation requests</h3><span id="usageCount" class="model-caption"></span></div><div class="usage-history" id="usageHistory"></div>
+    <div class="dialog-actions"><button class="secondary" data-close="usageDialog">Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="inputDialog"><form id="inputForm" class="dialog-body"><div class="dialog-title"><h2 id="inputTitle">Enter value</h2><button type="button" data-close="inputDialog" class="tool-button">×</button></div><p id="inputDescription"></p><input id="inputValue" required aria-label="Value"><div class="dialog-actions"><button type="button" data-close="inputDialog" class="secondary">Cancel</button><button type="submit" class="primary">Confirm</button></div></form></dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script src="renderer.js"></script>
 </body>
