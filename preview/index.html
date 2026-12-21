@@ -52,16 +52,33 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
 .cloud-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 15px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}.cloud-controls>div{flex:1;min-width:115px}.cloud-state{font-size:12px;color:var(--accent);font-weight:650}.cloud-controls small{font-size:10px;display:block;color:var(--muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.cloud-controls button{font-size:11px;padding:6px 8px}.cloud-danger{border:1px solid var(--border);color:var(--red);border-radius:6px}.cloud-controls button:disabled{opacity:.4}.cloud-controls .cloud-state[data-state=unknown],.cloud-controls .cloud-state[data-state=error]{color:var(--red)}
 .top-actions #cloudLaunchBtn{white-space:nowrap;font-size:13px}.dialog-body label small{color:var(--muted);font-size:11px;font-weight:400}
 
-.preview-mode{margin-left:12px;padding:5px 10px;border:1px solid var(--accent);border-radius:20px;font-size:11px;color:var(--accent);white-space:nowrap} .live-app-view{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--panel)}.live-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--surface)}.live-app-toolbar a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}.live-app-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}.live-app-note{padding:8px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);line-height:1.4}.live-app-view.hidden,.live-app-frame.hidden{display:none!important}</style>
+.preview-mode{margin-left:12px;padding:5px 10px;border:1px solid var(--accent);border-radius:20px;font-size:11px;color:var(--accent);white-space:nowrap} .live-app-view{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--panel)}.live-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--surface)}.live-app-toolbar a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}.live-app-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}.live-app-note{padding:8px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);line-height:1.4}.live-app-view.hidden,.live-app-frame.hidden{display:none!important}
+/* Resizable workspace regions */
+.layout,.layout.dock-hidden{--sidebar-width:244px;--dock-width:45%;--left-gap:6px;--right-gap:6px;display:grid;grid-template-columns:var(--sidebar-width) var(--left-gap) minmax(0,1fr) var(--right-gap) var(--dock-width)}
+.layout.sidebar-hidden{--left-gap:0px;--sidebar-width:0px}.layout.dock-hidden{--right-gap:0px;--dock-width:0px}
+.layout.sidebar-hidden .sidebar,.layout.sidebar-hidden #leftDivider,.layout.dock-hidden #rightDivider{display:none}
+.layout .sidebar{grid-column:1;grid-row:1;min-width:0}.layout #leftDivider{grid-column:2;grid-row:1}.layout .conversation{grid-column:3;grid-row:1}.layout #rightDivider{grid-column:4;grid-row:1}.layout .dock{grid-column:5;grid-row:1}
+.layout.focus-workbench{grid-template-columns:minmax(0,1fr)}.layout.focus-workbench .sidebar,.layout.focus-workbench .conversation,.layout.focus-workbench .panel-divider{display:none}.layout.focus-workbench .dock{display:flex;grid-column:1}
+.panel-divider{width:6px;position:relative;z-index:5;cursor:col-resize;touch-action:none;outline:none;background:var(--bg);border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.panel-divider::after{content:"";position:absolute;top:calc(50% - 20px);left:1px;width:2px;height:40px;border-radius:3px;background:var(--subtle)}
+.panel-divider:hover,.panel-divider:focus-visible,.panel-divider.dragging{background:var(--accent-soft);border-color:var(--accent)}.panel-divider:hover::after,.panel-divider:focus-visible::after,.panel-divider.dragging::after{background:var(--accent)}
+.layout.resizing{user-select:none;cursor:col-resize}.layout.resizing iframe{pointer-events:none}
+.panel-toggle{display:inline-flex;align-items:center;gap:4px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--muted)}
+.panel-toggle[aria-pressed=true],#focusDock[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.topbar{gap:12px}.brand{width:auto;flex-shrink:0}.workspace-name{min-width:0}.workspace-name>div{min-width:0;overflow:hidden}.workspace-name small,#workspaceTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.top-actions{flex-shrink:0;gap:5px}
+.dock-tabs{overflow-x:auto;scrollbar-width:thin;min-width:0}.dock-tabs button{flex-shrink:0}
+@media(max-width:960px){.topbar{padding:0 10px;gap:8px}.brand small{display:none}.brand{font-size:20px}.mark{width:29px;height:29px}.workspace-name{display:none}.top-actions{margin-left:auto}.panel-toggle{padding:6px}.preview-mode{margin-left:0!important}}
+@media(max-width:650px){.brand{display:none}.topbar{padding:0 5px;gap:4px}.top-actions{gap:3px}.top-actions .secondary,.top-actions .primary{padding:6px;font-size:11px}.panel-toggle{font-size:11px;padding:5px}.preview-mode{display:none}}
+</style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>BROWSER PREVIEW</small></span></div>
     <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <span class="preview-mode" title="Desktop and AI services are simulated. HTTPS websites in Workbench are live when embedding is supported.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+    <span class="preview-mode" title="Desktop and AI services are simulated. HTTPS websites in Workbench are live when embedding is supported.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
   </header>
   <div class="layout" id="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="projectsSidebar">
       <button id="newChat" class="primary new-chat"><span>＋</span> New conversation <kbd>Ctrl⇧N</kbd></button>
       <label class="side-search"><span>⌕</span><input id="chatSearch" placeholder="Find conversations" aria-label="Find conversations"></label>
       <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div>
@@ -70,7 +87,7 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
       <div id="chatList" class="chat-list"></div>
       <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Sample data in browser</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
     </aside>
-    <main class="conversation">
+    <div class="panel-divider" id="leftDivider" role="separator" aria-label="Resize projects sidebar" aria-orientation="vertical" aria-controls="projectsSidebar" tabindex="0" title="Drag to resize · double-click to hide"></div><main class="conversation">
       <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
       <div id="cloudControls" class="cloud-controls hidden"><div><span id="cloudState" class="cloud-state">Cloud environment</span><small id="cloudBranch"></small></div><button id="cloudRefresh" class="secondary">Status</button><button id="cloudResume" class="secondary">Resume</button><button id="cloudPause" class="secondary">Pause</button><button id="cloudAudit" class="secondary">Audit</button><button id="cloudTerminate" class="cloud-danger">Destroy</button></div><div id="messages" class="messages">
         <div class="welcome" id="welcome">
@@ -100,7 +117,7 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
         <div class="compose-note">Simulated AI and tools. <span id="providerState">Provider not configured</span></div>
       </div>
     </main>
-    <section class="dock" id="dock">
+    <div class="panel-divider" id="rightDivider" role="separator" aria-label="Resize workbench" aria-orientation="vertical" aria-controls="dock" tabindex="0" title="Drag to resize · double-click to hide"></div><section class="dock" id="dock">
       <div class="panel-heading dock-heading"><div><span class="eyebrow">WORKBENCH</span><h2>Workspace tools</h2></div><span id="dockProject" class="pill">No project</span></div>
       <nav class="dock-tabs" aria-label="Workspace tools">
         <button data-pane="browser" class="active"><span>◉</span> Browser</button>
@@ -612,16 +629,66 @@ async function ask(title,description,value){
 }
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{modal=false;syncBrowser();});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>closeDialog($(b.dataset.close)));
-function paneVisible(){return !$('layout').classList.contains('dock-hidden');}
+
+let layoutDragging=false;
+let panelPrefs=getStored('adaptai.layout.v1',{})||{};
+let leftWidth=Number.isFinite(panelPrefs.leftWidth)?panelPrefs.leftWidth:244;
+let rightWidth=Number.isFinite(panelPrefs.rightWidth)?panelPrefs.rightWidth:null;
+let leftClosed=!!panelPrefs.leftClosed,rightClosed=!!panelPrefs.rightClosed,focusWorkbench=!!panelPrefs.focusWorkbench;
+function persistLayout(){setStored('adaptai.layout.v1',{leftWidth,rightWidth,leftClosed,rightClosed,focusWorkbench});}
+function panelLimits(){
+  const w=$('layout').clientWidth||window.innerWidth;
+  const gaps=(leftClosed?0:6)+(rightClosed?0:6),available=Math.max(0,w-gaps);
+  const minLeft=leftClosed?0:Math.min(165,available*.23),minRight=rightClosed?0:Math.min(280,available*.34);
+  const minCenter=Math.min(300,available*.38);
+  return {available,minLeft,minRight,minCenter};
+}
+function applyLayout(persist=false){
+  const grid=$('layout'),lim=panelLimits();
+  let l=leftClosed?0:Math.max(lim.minLeft,Math.min(leftWidth,lim.available-lim.minRight-lim.minCenter));
+  let r=rightClosed?0:Math.max(lim.minRight,Math.min(rightWidth??Math.max(370,(lim.available-l)*.54),lim.available-lim.minCenter-l));
+  grid.classList.toggle('sidebar-hidden',leftClosed);grid.classList.toggle('dock-hidden',rightClosed);grid.classList.toggle('focus-workbench',focusWorkbench);
+  grid.style.setProperty('--sidebar-width',l+'px');grid.style.setProperty('--dock-width',r+'px');
+  $('toggleSidebar').setAttribute('aria-pressed',String(!leftClosed&&!focusWorkbench));$('toggleDock').setAttribute('aria-pressed',String(!rightClosed||focusWorkbench));
+  $('focusDock').setAttribute('aria-pressed',String(focusWorkbench));$('focusDock').title=focusWorkbench?'Restore previous layout':'Expand workbench to full width';$('focusDock').setAttribute('aria-label',$('focusDock').title);
+  $('leftDivider').setAttribute('aria-valuenow',String(Math.round(l)));$('rightDivider').setAttribute('aria-valuenow',String(Math.round(r)));
+  if(persist)persistLayout();requestAnimationFrame(syncBrowser);
+}
+function togglePanel(side){
+  if(focusWorkbench){focusWorkbench=false;if(side==='left')leftClosed=false;else rightClosed=false;}
+  else if(side==='left')leftClosed=!leftClosed;else rightClosed=!rightClosed;
+  applyLayout(true);
+}
+function showWorkbench(){if(rightClosed){rightClosed=false;applyLayout(true);}}
+function resizePanel(side,value){
+  const lim=panelLimits(),other=side==='left'?$('dock').getBoundingClientRect().width:$('projectsSidebar').getBoundingClientRect().width;
+  const min=side==='left'?lim.minLeft:lim.minRight;
+  const next=Math.max(min,Math.min(value,lim.available-lim.minCenter-other));
+  if(side==='left')leftWidth=next;else rightWidth=next;
+  applyLayout();
+}
+function attachDivider(divider,side){
+  let start=0,startWidth=0,wasDragged=false,pointer=null;
+  const finish=()=>{if(pointer===null)return;pointer=null;layoutDragging=false;divider.classList.remove('dragging');$('layout').classList.remove('resizing');applyLayout(true);};
+  divider.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();start=e.clientX;startWidth=(side==='left'?$('projectsSidebar'):$('dock')).getBoundingClientRect().width;wasDragged=false;pointer=e.pointerId;divider.setPointerCapture(pointer);layoutDragging=true;divider.classList.add('dragging');$('layout').classList.add('resizing');api.browser.show(null,{}).catch(()=>{});});
+  divider.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const dx=e.clientX-start;if(Math.abs(dx)>2)wasDragged=true;if(wasDragged)resizePanel(side,startWidth+(side==='left'?dx:-dx));});
+  divider.addEventListener('pointerup',finish);divider.addEventListener('pointercancel',finish);divider.addEventListener('lostpointercapture',finish);
+  divider.addEventListener('dblclick',()=>{if(!wasDragged)togglePanel(side);});
+  divider.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePanel(side);return;}if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const current=(side==='left'?$('projectsSidebar'):$('dock')).getBoundingClientRect().width;const delta=(e.key==='ArrowRight'?1:-1)*(side==='left'?1:-1)*(e.shiftKey?50:20);resizePanel(side,current+delta);persistLayout();});
+}
+attachDivider($('leftDivider'),'left');attachDivider($('rightDivider'),'right');
+window.addEventListener('resize',()=>applyLayout());
+
+function paneVisible(){return focusWorkbench||!rightClosed;}
 function syncBrowser(){
   const tab=activeTab();
-  if(pane!=='browser'||!paneVisible()||modal||!tab?.ready){api.browser.show(null,{}).catch(()=>{});return;}
+  if(layoutDragging||pane!=='browser'||!paneVisible()||modal||!tab?.ready){api.browser.show(null,{}).catch(()=>{});return;}
   const rect=$('browserHost').getBoundingClientRect();
   if(rect.width>0&&rect.height>0)api.browser.show(tab.id,{x:rect.x,y:rect.y,width:rect.width,height:rect.height}).catch(e=>notify(errText(e),true));
 }
 async function setPane(next){
   pane=next;
-  $('layout').classList.remove('dock-hidden');
+  showWorkbench();
   for(const b of document.querySelectorAll('[data-pane]'))b.classList.toggle('active',b.dataset.pane===pane);
   for(const name of ['browser','files','terminal','git'])$(name+'Pane').classList.toggle('hidden',name!==pane);
   requestAnimationFrame(syncBrowser);
@@ -842,7 +909,7 @@ bind('newChat',newChat);
 bind('renameChat',async()=>{const c=activeChat();if(!c)return;const title=await ask('Rename conversation','Enter a new title.',c.title);if(title){c.title=title;persistChats();renderChats();renderMessages();}});
 bind('archiveToggle',()=>{showArchive=!showArchive;renderChats();});
 $('chatSearch').addEventListener('input',renderChats);
-bind('toggleDock',()=>{$('layout').classList.toggle('dock-hidden');requestAnimationFrame(syncBrowser);});
+bind('toggleSidebar',()=>togglePanel('left'));bind('toggleDock',()=>togglePanel('right'));bind('focusDock',()=>{focusWorkbench=!focusWorkbench;applyLayout(true);});
 for(const b of document.querySelectorAll('[data-pane]'))b.addEventListener('click',()=>safe(()=>setPane(b.dataset.pane)));
 for(const b of document.querySelectorAll('[data-prompt]'))b.addEventListener('click',()=>{$('promptInput').value=b.dataset.prompt;$('promptInput').focus();});
 for(const b of document.querySelectorAll('[data-url]'))b.addEventListener('click',()=>safe(()=>navigate(b.dataset.url)));
@@ -878,6 +945,7 @@ window.addEventListener('beforeunload',e=>{
   if([...editorSets.values()].some(set=>[...set.docs.values()].some(d=>d.text!==d.saved))){e.preventDefault();e.returnValue='';}
 });
 async function init(){
+  applyLayout();
   document.documentElement.dataset.theme=getStored('adaptai.theme','dark');
   projects=await api.projects.list();
   if(!projects.some(p=>p.id===projectId))projectId=null;
