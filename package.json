@@ -7,9 +7,10 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.js && node --test test/*.test.cjs",
+    "check": "node --check src/core.cjs && node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.js && node --test test/*.test.cjs",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "smoke": "electron . --smoke-test"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -41,7 +42,7 @@
     "linux": {
       "target": [
         "AppImage",
-        "deb"
+        "tar.gz"
       ],
       "category": "Development"
     },

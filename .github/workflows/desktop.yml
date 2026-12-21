@@ -26,6 +26,10 @@ jobs:
           node-version: "24"
       - run: npm install --no-audit --no-fund
       - run: npm run check
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run smoke
+      - if: runner.os != 'Linux'
+        run: npm run smoke
       - run: npm run dist -- --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -35,5 +39,5 @@ jobs:
             release/*.dmg
             release/*.zip
             release/*.AppImage
-            release/*.deb
+            release/*.tar.gz
           if-no-files-found: error

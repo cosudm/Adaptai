@@ -46,7 +46,7 @@ npm run pack   # unpacked app for current platform in release/
 npm run dist   # installer/distribution packages for current platform
 ```
 
-Windows: NSIS installer and portable executable. macOS: DMG and ZIP. Linux: AppImage and DEB. Build for each platform on that platform; signing/notarization and distribution credentials are not included. Unsigned builds may trigger OS security prompts.
+Windows: NSIS installer and portable executable. macOS: DMG and ZIP. Linux: AppImage and portable tar.gz archive. Build for each platform on that platform; signing/notarization and distribution credentials are not included. Unsigned builds may trigger OS security prompts.
 
 ## Security model
 
@@ -61,9 +61,10 @@ Windows: NSIS installer and portable executable. macOS: DMG and ZIP. Linux: AppI
 
 ```sh
 npm run check
+npm run smoke   # requires a graphical desktop (or Xvfb on Linux)
 ```
 
-The tests cover filesystem navigation, exclusive creation, containment and escaping links, and URL validation. The start command and native app should also be smoke-tested on the destination OS. This initial implementation has not been packaged or visually verified on every target OS.
+The tests cover filesystem navigation, exclusive creation, containment and escaping links, and URL validation. The smoke test exercises renderer startup, IPC, and native browser creation. The GitHub Actions workflow builds packages for all three desktop operating systems and uploads them as run artifacts. This initial implementation has not been packaged or visually verified on every target OS.
 
 ## Source layout
 

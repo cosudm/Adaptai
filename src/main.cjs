@@ -4,6 +4,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const core = require('./core.cjs');
 
+const smoke = process.argv.includes('--smoke-test');
 let win, dataFile, secretFile, state, transientKey = '', saveQueue = Promise.resolve();
 const tabs = new Map(), terminals = new Map();
 let visibleTab = null;
@@ -236,7 +237,7 @@ function setupIPC() {
   });
 }
 function createWindow() {
-  win=new BrowserWindow({width:1480,height:940,minWidth:980,minHeight:650,backgroundColor:'#101c2b',title:'AdaptAI',webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+  win=new BrowserWindow({show:!smoke,width:1480,height:940,minWidth:980,minHeight:650,backgroundColor:'#101c2b',title:'AdaptAI',webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate',e => e.preventDefault());
   win.webContents.on('will-prevent-unload',e=>{
@@ -250,9 +251,13 @@ function createWindow() {
     for(const child of terminals.values()) child.kill();
     terminals.clear();win=null;
   });
-  win.loadFile(path.join(__dirname,'index.html'));
+  return win.loadFile(path.join(__dirname,'index.html'));
 }
 app.whenReady().then(async () => {
+  if(smoke) {
+    const os=require('node:os');
+    app.setPath('userData',await fs.mkdtemp(path.join(os.tmpdir(),'adaptai-smoke-')));
+  }
   await loadState();
   const browserSession=session.fromPartition('persist:adaptai-browser');
   browserSession.setPermissionRequestHandler((_wc,_permission,callback) => callback(false));
@@ -262,7 +267,27 @@ app.whenReady().then(async () => {
     event.preventDefault(); notify('notice','Embedded downloads are blocked. Open the page in your system browser to download files.');
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'AdaptAI',submenu:[{label:'New chat',accelerator:'CmdOrCtrl+Shift+N',click:()=>notify('shortcut','new-chat')},{label:'Open project…',accelerator:'CmdOrCtrl+O',click:()=>notify('shortcut','open-project')},{type:'separator'},{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'togglefullscreen'},{role:'reload'},{role:'toggleDevTools'}]}]));
-  setupIPC(); createWindow();
-  app.on('activate',() => { if (BrowserWindow.getAllWindows().length===0) createWindow(); });
-});
+  setupIPC(); await createWindow();
+  if(smoke) {
+    try {
+      const result=await win.webContents.executeJavaScript(`(async()=>{
+        const projects=await window.adaptai.projects.list();
+        const settings=await window.adaptai.settings.get();
+        for(let i=0;i<50&&document.querySelector('#statusText').textContent!=='Workspace ready';i++)await new Promise(r=>setTimeout(r,100));
+        return {projects:Array.isArray(projects),model:!!settings.model,ui:document.querySelector('#statusText').textContent==='Workspace ready',bridge:typeof window.adaptai.files.read==='function'};
+      })()`);
+      if(!Object.values(result).every(Boolean))throw Error('UI startup assertion failed: '+JSON.stringify(result));
+      const tab=createTab('smoke');
+      await tab.view.webContents.loadURL('about:blank');
+      win.contentView.addChildView(tab.view);
+      tab.view.setBounds({x:10,y:10,width:100,height:100});
+      if(tab.view.webContents.getURL()!=='about:blank')throw Error('Native browser startup failed');
+      win.contentView.removeChildView(tab.view);tab.view.webContents.close();tabs.delete('smoke');
+      console.log('AdaptAI desktop smoke test passed:',result);
+      app.exit(0);
+    } catch(e) { console.error(e); app.exit(1); }
+    return;
+  }
+  app.on('activate',() => { if (BrowserWindow.getAllWindows().length===0) createWindow().catch(console.error); });
+}).catch(e=>{console.error(e);app.exit(1);});
 app.on('window-all-closed',() => { if(process.platform!=='darwin') app.quit(); });
