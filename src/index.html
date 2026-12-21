@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>AdaptAI — Development workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>DESKTOP WORKSPACE</small></span></div>
+    <div class="workspace-name"><span class="workspace-icon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
+    <div class="top-actions"><button id="openProjectTop" class="secondary">Open project</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+  </header>
+  <div class="layout" id="layout">
+    <aside class="sidebar">
+      <button id="newChat" class="primary new-chat"><span>＋</span> New conversation <kbd>Ctrl⇧N</kbd></button>
+      <label class="side-search"><span>⌕</span><input id="chatSearch" placeholder="Find conversations" aria-label="Find conversations"></label>
+      <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div>
+      <div class="project-list" id="projectList"></div>
+      <div class="section-label chat-heading">CONVERSATIONS <button id="archiveToggle" title="Toggle archived chats">Archive</button></div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Projects stay on this device</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
+    </aside>
+    <main class="conversation">
+      <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div>
+      <div id="messages" class="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol" aria-hidden="true"><span>◆</span></div>
+          <span class="eyebrow accent">YOUR DEVELOPMENT PARTNER</span>
+          <h1>Make the next move.</h1>
+          <p>Ask a question, explore your codebase, or plan a change. Your project and its tools are just a tab away.</p>
+          <div class="quick-grid">
+            <button data-prompt="Inspect this project and explain its architecture."><span>◈</span><b>Explore a codebase</b><small>Understand project structure</small></button>
+            <button data-prompt="Help me plan the next feature and identify the files I should change."><span>⌘</span><b>Plan a feature</b><small>Outline an implementation</small></button>
+            <button data-prompt="Review the project's current Git changes and flag potential issues."><span>⑂</span><b>Review changes</b><small>Find issues before commit</small></button>
+            <button data-prompt="Help me debug a failing build. Ask me for the error and relevant context."><span>⌁</span><b>Debug a build</b><small>Investigate problems</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="compose-area">
+        <div class="context-bar"><span id="contextChip"><span class="dot"></span> No project selected</span><button id="attachFile" title="Attach current editor file to next prompt">＋ File context</button></div>
+        <div id="attachments" class="attachments"></div>
+        <form id="composer" class="composer">
+          <textarea id="promptInput" rows="3" placeholder="Ask AdaptAI or describe a task…" aria-label="Message"></textarea>
+          <div class="composer-footer">
+            <label class="switch"><input type="checkbox" id="agentToggle"><span></span> Agent tools</label>
+            <button type="button" id="modelLabel" class="model-label">Configure model</button>
+            <button type="submit" id="sendBtn" class="send" title="Send message" aria-label="Send message">↑</button>
+          </div>
+        </form>
+        <div class="compose-note">AI actions require approval. <span id="providerState">Provider not configured</span></div>
+      </div>
+    </main>
+    <section class="dock" id="dock">
+      <div class="panel-heading dock-heading"><div><span class="eyebrow">WORKBENCH</span><h2>Workspace tools</h2></div><span id="dockProject" class="pill">No project</span></div>
+      <nav class="dock-tabs" aria-label="Workspace tools">
+        <button data-pane="browser" class="active"><span>◉</span> Browser</button>
+        <button data-pane="files"><span>▤</span> Files</button>
+        <button data-pane="terminal"><span>›_</span> Terminal</button>
+        <button data-pane="git"><span>⑂</span> Changes</button>
+      </nav>
+      <div class="pane browser-pane" id="browserPane">
+        <div class="browser-tabs"><div id="browserTabs"></div><button id="addTab" class="tool-button" aria-label="New browser tab" title="New browser tab">＋</button></div>
+        <form class="browser-toolbar" id="addressForm">
+          <button type="button" id="backBtn" title="Back" aria-label="Back">‹</button><button type="button" id="forwardBtn" title="Forward" aria-label="Forward">›</button><button type="button" id="reloadBtn" title="Reload" aria-label="Reload">⟳</button>
+          <label class="address"><span>⌕</span><input id="address" placeholder="Enter a URL or search the web" autocomplete="off" aria-label="Address"></label>
+          <button type="button" id="externalBtn" title="Open in system browser" aria-label="Open in system browser">↗</button>
+        </form>
+        <div id="browserHost" class="browser-host">
+          <div class="browser-home" id="browserHome">
+            <div class="browser-orb" aria-hidden="true"><span>◎</span></div>
+            <h2>Stay in your workflow.</h2><p>Open docs, preview local apps, or navigate any web page without leaving your project.</p>
+            <form id="homeSearch"><input id="homeAddress" placeholder="Search or enter URL" aria-label="Search or enter URL"><button class="primary" type="submit">Go</button></form>
+            <div class="links"><button data-url="https://github.com"><b>GH</b>GitHub</button><button data-url="https://developer.mozilla.org"><b>MD</b>MDN</button><button data-url="https://stackoverflow.com"><b>SO</b>Stack Overflow</button><button data-url="http://localhost:3000"><b>LP</b>Local preview</button></div>
+          </div>
+        </div>
+        <div id="browserStatus" class="pane-status">Browser ready</div>
+      </div>
+      <div class="pane file-pane hidden" id="filesPane">
+        <div class="files-toolbar"><label class="side-search"><span>⌕</span><input id="fileSearch" placeholder="Find a file" aria-label="Find a file"></label><button id="refreshFiles" class="tool-button" title="Refresh file explorer">⟳</button><button id="newFile" class="tool-button" title="Create file">＋</button><button id="newFolder" class="tool-button" title="Create folder">▱</button></div>
+        <div class="file-layout">
+          <div id="fileTree" class="file-tree"><div class="empty-small">Open a project to browse files.</div></div>
+          <div class="editor"><div id="editorTabs" class="editor-tabs"></div><div class="editor-bar"><span id="editorPath">No file selected</span><button id="saveFile" class="secondary" disabled>Save</button></div>
+            <div id="editorEmpty" class="editor-empty"><span>▤</span><h3>Open a file</h3><p>Choose a source file in the explorer to edit it here.</p></div>
+            <textarea id="editorText" class="hidden" spellcheck="false" aria-label="File contents"></textarea><div id="editorStatus" class="pane-status">Text editor</div>
+          </div>
+        </div>
+      </div>
+      <div class="pane terminal-pane hidden" id="terminalPane">
+        <div class="terminal-toolbar"><div><span class="dot green"></span> <b>Local shell</b><small id="terminalRoot">Select a project</small></div><button id="clearTerm" class="secondary">Clear</button><button id="stopTerm" class="secondary" disabled>Stop</button></div>
+        <pre id="terminalOutput" tabindex="0">AdaptAI local terminal
+Open a project to run commands in its directory.
+</pre>
+        <form id="termForm" class="term-form"><span>$</span><input id="termCommand" placeholder="Enter shell command" autocomplete="off" aria-label="Terminal command" disabled><button class="primary" id="runCommand" disabled>Run</button></form>
+        <form id="termInputForm" class="term-form hidden"><span>stdin</span><input id="termInput" placeholder="Input to running process" aria-label="Terminal input"><button class="secondary">Send</button></form>
+        <div class="pane-status" id="termStatus">One command at a time · command history with ↑ / ↓</div>
+      </div>
+      <div class="pane git-pane hidden" id="gitPane">
+        <div class="git-toolbar"><div><b>Source control</b><small id="gitBranch">No repository selected</small></div><button id="refreshGit" class="secondary">Refresh</button></div>
+        <div class="git-actions"><button id="initGit" class="secondary">Initialize</button><button id="newBranch" class="secondary">New branch</button><select id="branchSelect" aria-label="Switch Git branch"><option>Switch branch…</option></select><button id="stageAll" class="secondary">Stage all</button><button id="unstageAll" class="secondary">Unstage all</button></div>
+        <form id="commitForm" class="git-commit"><input id="commitMessage" placeholder="Commit message" aria-label="Commit message"><button class="primary">Commit</button></form>
+        <div class="git-scroll"><h3>Status</h3><pre id="gitStatus">Open a local Git repository.</pre><div class="diff-heading"><h3>Changes</h3><button id="reviewDiff" class="secondary">Review with AI</button></div><pre id="gitDiff">No diff loaded.</pre></div>
+      </div>
+    </section>
+  </div>
+  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.1</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
+  <dialog id="settingsDialog"><form id="settingsForm" class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">PREFERENCES</span><h2>AI provider</h2></div><button type="button" class="tool-button" data-close="settingsDialog">×</button></div>
+    <p>Connect an OpenAI-compatible chat-completions service, including local providers. Your API key is protected by the system key store where available.</p>
+    <label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
+    <label>Model identifier<input id="providerModel" required placeholder="gpt-4.1-mini"></label>
+    <label>API key (optional for local providers)<input id="providerKey" type="password" autocomplete="off" placeholder="API key"></label>
+    <label class="check"><input type="checkbox" id="clearKey"> Forget stored API key</label>
+    <div id="keyStatus" class="pane-status"></div>
+    <label>Appearance<select id="themeSelect"><option value="dark">Midnight</option><option value="light">Daylight</option></select></label>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="settingsDialog">Cancel</button><button class="primary" type="submit">Save preferences</button></div>
+  </form></dialog>
+  <dialog id="inputDialog"><form id="inputForm" class="dialog-body"><div class="dialog-title"><h2 id="inputTitle">Enter value</h2><button type="button" data-close="inputDialog" class="tool-button">×</button></div><p id="inputDescription"></p><input id="inputValue" required aria-label="Value"><div class="dialog-actions"><button type="button" data-close="inputDialog" class="secondary">Cancel</button><button type="submit" class="primary">Confirm</button></div></form></dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
