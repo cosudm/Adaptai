@@ -1,0 +1,11 @@
+FROM node:24-bookworm-slim
+WORKDIR /app/cloud
+COPY cloud/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund && mkdir -p /app/data && chown -R node:node /app
+COPY --chown=node:node cloud/server.mjs cloud/orchestrator.mjs cloud/e2b-provider.mjs ./
+COPY --chown=node:node preview/index.html /app/preview/index.html
+USER node
+ENV ADAPTAI_BIND_HOST=0.0.0.0
+ENV ADAPTAI_STATE_FILE=/app/data/sessions.json
+EXPOSE 8787
+CMD ["node","server.mjs"]
