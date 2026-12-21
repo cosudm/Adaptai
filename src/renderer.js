@@ -11,6 +11,7 @@ let pane='browser',provider={},busy=false,attachments=[],editorSets=new Map(),tr
 let browserTabs=[{id:uid(),label:'New tab',url:'',ready:false}],activeBrowser=browserTabs[0].id,modal=false;
 let terminals=new Map(),activeTerm=null,termHistory=[],historyIndex=0;
 let toastTimer;
+let cloudBusy=false,cloudConfig={},cloudPolling=false;
 let catalog=[],catalogState=null,catalogLoading=false,catalogError='',routeDraft=null,draftRoute=null,endpointRequest=0;
 function notify(text,error=false){$('statusText').textContent=String(text);const t=$('toast');t.textContent=String(text);t.classList.toggle('error',error);t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3600);}
 function errText(e){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': Error: /,'');}
@@ -30,6 +31,8 @@ function renderHeader(){
   $('dockProject').textContent=p?p.name:'No project';
   $('contextChip').replaceChildren(el('span','dot '+(p?'green':'')),document.createTextNode(p?p.name:' No project selected'));
   $('terminalRoot').textContent=p?p.root:'Select a project';
+  $('terminalName').textContent=p?.kind==='cloud'?'Cloud shell · Linux':'Local shell';
+  $('workspaceIcon').textContent=p?.kind==='cloud'?'☁':'◫';renderCloudControls();
   $('termCommand').disabled=!p;
   $('runCommand').disabled=!p||!!currentTerm()?.id;
   $('agentToggle').disabled=!p||busy;
@@ -40,7 +43,7 @@ function renderProjects(){
   for(const p of [...projects].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||a.name.localeCompare(b.name))){
     const row=el('div','project-line'+(p.id===projectId?' selected':''));
     const select=button('',()=>switchProject(p.id),p.root);select.className='project-button';
-    const name=el('b','');name.append(el('span','side-icon',p.pinned?'◆':'▱'),document.createTextNode(p.name));
+    const name=el('b','');name.append(el('span','side-icon',p.kind==='cloud'?'☁':p.pinned?'◆':'▱'),document.createTextNode(p.name));
     select.append(name,el('small','',p.root));
     const actions=el('div','row-actions');
     actions.append(button(p.pinned?'◇':'♧',async()=>{const changed=await api.projects.patch(p.id,{pinned:!p.pinned});projects=projects.map(v=>v.id===p.id?changed:v);renderProjects();},p.pinned?'Unpin project':'Pin project'),
@@ -102,7 +105,7 @@ async function switchProject(id,{keepChat=false}={}){
   if(id&&!projects.some(p=>p.id===id))id=null;
   if(id===projectId){renderHeader();renderProjects();return;}
   projectId=id;treeCache.clear();expanded.clear();gitData=null;attachments=[];renderAttachments();$('fileSearch').value='';
-  if(!keepChat){chatId=null;draftRoute=null;}
+  if(!keepChat){chatId=null;draftRoute=null;if(activeProject()?.kind==='cloud')ensureCloudChat(activeProject());}
   persistChats();renderHeader();renderProjects();renderChats();renderMessages();
   renderEditor();renderTerminal();renderGit();
   if(pane==='files')await refreshTree();if(pane==='git')await refreshGit(); 
@@ -111,9 +114,10 @@ async function selectChat(id){
   const c=chats.find(x=>x.id===id);if(!c)return;
   chatId=id;await switchProject(c.projectId,{keepChat:true});attachments=[];renderAttachments();persistChats();renderChats();renderMessages();
 }
-function newChat(){chatId=null;draftRoute=null;attachments=[];renderAttachments();persistChats();renderChats();renderMessages();$('promptInput').focus();}
+function newChat(){if(activeProject()?.kind==='cloud'){safe(()=>openCloudLaunch(activeProject()));return;}chatId=null;draftRoute=null;attachments=[];renderAttachments();persistChats();renderChats();renderMessages();$('promptInput').focus();}
 function getOrCreateChat(prompt){
   let c=activeChat();
+  if(!c&&activeProject()?.kind==='cloud'){ensureCloudChat(activeProject());c=activeChat();}
   if(!c){c={id:uid(),projectId,title:prompt.trim().slice(0,65)||'New conversation',messages:[],routing:effectiveRoute(),updated:Date.now(),archived:false};chats.push(c);chatId=c.id;}
   return c;
 }
@@ -443,8 +447,90 @@ async function refreshGit(){
   catch(e){if(projectId===pid){gitData=null;renderGit();$('gitStatus').textContent=errText(e)+'\nInitialize if this is a new repository.';}}
 }
 async function gitAction(action,arg){if(!projectId)throw Error('Open a project first.');const result=await api.git.action(projectId,action,arg);notify(result||'Git action completed.');await refreshGit();if(action==='switch'||action==='branch'){treeCache.clear();if(pane==='files')await refreshTree();}}
+function ensureCloudChat(p){
+  let c=chats.find(x=>x.id===p.conversationId);
+  if(!c){c={id:p.conversationId,projectId:p.id,title:p.repo||p.name,messages:[],routing:effectiveRoute(),updated:Date.now(),archived:false};chats.push(c);}
+  chatId=c.id;c.archived=false;persistChats();
+}
+function renderCloudControls(){
+  const p=activeProject(),cloud=p?.kind==='cloud';
+  $('cloudControls').classList.toggle('hidden',!cloud);if(!cloud)return;
+  const state=p.environment?.state||'unknown';
+  $('cloudState').textContent='☁ Cloud Linux · '+state;$('cloudState').dataset.state=state;
+  $('cloudBranch').textContent=p.environment?.branch||'Conversation '+p.conversationId;$('cloudBranch').title=p.environment?.error||p.environment?.sandboxId||'';
+  $('cloudResume').disabled=cloudBusy||!['paused','unknown'].includes(state);
+  $('cloudPause').disabled=cloudBusy||state!=='running';
+  $('cloudTerminate').disabled=cloudBusy||state==='terminated';
+  $('cloudRefresh').disabled=cloudBusy;
+}
+async function updateCloud(action,quiet=false){
+  const p=activeProject();if(p?.kind!=='cloud'||cloudBusy)return;
+  cloudBusy=true;renderCloudControls();
+  try{
+    p.environment=await api.cloud.action(p.id,action);
+    if(!quiet)notify('Environment '+p.environment.state+(p.environment.error?': '+p.environment.error:''),['error','unknown'].includes(p.environment.state));
+    if(p.environment.state==='running'&&action==='resume'&&projectId===p.id){treeCache.clear();if(pane==='files')await refreshTree();if(pane==='git')await refreshGit();}
+  }catch(e){if(!quiet)throw e;}
+  finally{cloudBusy=false;renderCloudControls();}
+}
+async function openCloudConfig(){
+  cloudConfig=await api.cloud.config();
+  $('cloudEndpoint').value=cloudConfig.endpoint||'http://localhost:8787';
+  $('cloudToken').value='';$('cloudClearKey').checked=false;
+  $('cloudConfigStatus').textContent=(cloudConfig.hasKey?'Access token configured. ':'Access token required. ')+(cloudConfig.encrypted?'System encryption available.':'Token stays in process memory if encryption is unavailable.');
+  await openDialog($('cloudConfigDialog'));
+}
+async function openCloudLaunch(p=null){
+  if(busy||cloudBusy)throw Error('Wait for the active operation to finish.');
+  cloudConfig=await api.cloud.config();
+  $('cloudRepo').value=p?.repo||'';$('cloudBase').value=p?.base||'';$('cloudConsent').checked=false;
+  $('cloudLaunchStatus').textContent=cloudConfig.hasKey?'Ready to create an isolated conversation.':'Configure the control plane before provisioning.';
+  $('cloudProvision').disabled=!cloudConfig.hasKey;
+  await openDialog($('cloudLaunchDialog'));
+}
+async function switchDialog(from,to){
+  const d=$(from);const closed=new Promise(resolve=>d.addEventListener('close',resolve,{once:true}));closeDialog(d);await closed;await to();
+}
+async function provisionCloud(){
+  if(cloudBusy||!$('cloudConsent').checked)return;
+  const repo=$('cloudRepo').value.trim(),base=$('cloudBase').value.trim(),conversationId=uid();
+  if(!repo)throw Error('Enter a repository.');
+  cloudBusy=true;$('cloudProvision').disabled=true;$('cloudLaunchStatus').textContent='Provisioning Linux and checking out the dedicated branch…';
+  try{
+    const p=await api.cloud.create({conversationId,repo,base});
+    projects=await api.projects.list();closeDialog($('cloudLaunchDialog'));await switchProject(p.id);
+    ensureCloudChat(projects.find(x=>x.id===p.id)||p);renderAllCloud();
+    notify('Environment '+(p.environment?.state||'unknown')+(p.environment?.error?': '+p.environment.error:''),p.environment?.state!=='running');
+  }finally{cloudBusy=false;$('cloudProvision').disabled=false;renderCloudControls();}
+}
+function renderAllCloud(){renderHeader();renderProjects();renderChats();renderMessages();}
+async function openCloudAudit(){
+  const p=activeProject();if(p?.kind!=='cloud')return;
+  const list=$('cloudAuditList');list.replaceChildren();
+  for(const event of (p.environment?.audit||[]).slice().reverse()){
+    const row=el('div','usage-row'),left=el('div','');
+    left.append(el('b','',event.event),el('small','',event.detail||''));row.append(left,el('span','model-caption',new Date(event.at).toLocaleString()));list.append(row);
+  }
+  if(!list.childNodes.length)list.append(el('div','empty-small','No recorded lifecycle events.'));
+  await openDialog($('cloudAuditDialog'));
+}
+setInterval(()=>{if(activeProject()?.kind==='cloud'&&!cloudPolling&&!cloudBusy){cloudPolling=true;updateCloud('status',true).finally(()=>cloudPolling=false);}},30000);
+
 function bind(id,fn){$(id).addEventListener('click',()=>safe(fn));}
 function submit(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();safe(fn);});}
+bind('cloudLaunchBtn',()=>openCloudLaunch());
+bind('cloudSettings',()=>switchDialog('settingsDialog',openCloudConfig));
+bind('cloudLaunchSettings',()=>switchDialog('cloudLaunchDialog',openCloudConfig));
+for(const [id,action] of [['cloudRefresh','status'],['cloudResume','resume'],['cloudPause','pause'],['cloudTerminate','terminate']])bind(id,()=>updateCloud(action));
+bind('cloudAudit',openCloudAudit);
+submit('cloudConfigForm',async()=>{
+  cloudConfig=await api.cloud.configure({endpoint:$('cloudEndpoint').value,token:$('cloudToken').value,clearKey:$('cloudClearKey').checked});
+  $('cloudToken').value='';
+  try{const info=await api.cloud.health();$('cloudConfigStatus').textContent='Connected · '+info.provider+' · '+info.maxActive+' active environments · '+info.idleMinutes+' minute idle pause'+(info.networkEnabled?' · network enabled':' · network disabled');notify('Cloud control plane connected.');}
+  catch(e){$('cloudConfigStatus').textContent='Saved, but connection check failed: '+errText(e);notify('Cloud connection not verified.',true);}
+});
+submit('cloudLaunchForm',provisionCloud);
+
 for(const id of ['addProject','openProjectTop'])bind(id,addProject);
 for(const id of ['settingsBtn','footerSettings'])bind(id,openSettings);
 bind('modelLabel',openRouting);bind('usageMeter',openUsage);
@@ -517,6 +603,7 @@ async function init(){
   if(!projects.some(p=>p.id===projectId))projectId=null;
   if(!chats.some(c=>c.id===chatId))chatId=null;
   if(chatId){const c=activeChat();projectId=projects.some(p=>p.id===c.projectId)?c.projectId:null;}
+  if(activeProject()?.kind==='cloud'&&!activeChat())ensureCloudChat(activeProject());
   provider=await api.settings.get();applyProvider();renderHeader();renderProjects();renderChats();renderMessages();renderAttachments();renderBrowser();renderEditor();renderTerminal();renderGit();
   $('clock').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});notify('Workspace ready');
 }

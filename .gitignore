@@ -3,3 +3,6 @@ release/
 .env
 *.log
 .DS_Store
+
+cloud/data/
+cloud/.env

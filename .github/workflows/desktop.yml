@@ -26,6 +26,7 @@ jobs:
           node-version: "24"
       - run: npm install --no-audit --no-fund
       - run: npm run check
+      - run: npm --prefix cloud run check
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke
       - if: runner.os != 'Linux'

@@ -10,8 +10,8 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>DESKTOP WORKSPACE</small></span></div>
-    <div class="workspace-name"><span class="workspace-icon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <div class="top-actions"><button id="openProjectTop" class="secondary">Open project</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+    <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
+    <div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
   </header>
   <div class="layout" id="layout">
     <aside class="sidebar">
@@ -25,7 +25,7 @@
     </aside>
     <main class="conversation">
       <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
-      <div id="messages" class="messages">
+      <div id="cloudControls" class="cloud-controls hidden"><div><span id="cloudState" class="cloud-state">Cloud environment</span><small id="cloudBranch"></small></div><button id="cloudRefresh" class="secondary">Status</button><button id="cloudResume" class="secondary">Resume</button><button id="cloudPause" class="secondary">Pause</button><button id="cloudAudit" class="secondary">Audit</button><button id="cloudTerminate" class="cloud-danger">Destroy</button></div><div id="messages" class="messages">
         <div class="welcome" id="welcome">
           <div class="welcome-symbol" aria-hidden="true"><span>◆</span></div>
           <span class="eyebrow accent">YOUR DEVELOPMENT PARTNER</span>
@@ -89,7 +89,7 @@
         </div>
       </div>
       <div class="pane terminal-pane hidden" id="terminalPane">
-        <div class="terminal-toolbar"><div><span class="dot green"></span> <b>Local shell</b><small id="terminalRoot">Select a project</small></div><button id="clearTerm" class="secondary">Clear</button><button id="stopTerm" class="secondary" disabled>Stop</button></div>
+        <div class="terminal-toolbar"><div><span class="dot green"></span> <b id="terminalName">Local shell</b><small id="terminalRoot">Select a project</small></div><button id="clearTerm" class="secondary">Clear</button><button id="stopTerm" class="secondary" disabled>Stop</button></div>
         <pre id="terminalOutput" tabindex="0">AdaptAI local terminal
 Open a project to run commands in its directory.
 </pre>
@@ -105,10 +105,10 @@ Open a project to run commands in its directory.
       </div>
     </section>
   </div>
-  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.2</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
+  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.3</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
   <dialog id="settingsDialog"><form id="settingsForm" class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">PREFERENCES</span><h2>AI provider</h2></div><button type="button" class="tool-button" data-close="settingsDialog">×</button></div>
     <p>Choose OpenRouter as the gateway to discover and route between models, or configure another compatible service. Keys stay in the desktop main process.</p>
-    <div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary">Use OpenAI</button></div><label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
+    <button id="cloudSettings" type="button" class="secondary">Cloud execution settings</button><div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary">Use OpenAI</button></div><label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
     <label>Default model identifier<input id="providerModel" required placeholder="openrouter/auto"></label>
     <label>API key (optional for local providers)<input id="providerKey" type="password" autocomplete="off" placeholder="API key"></label>
     <label class="check"><input type="checkbox" id="clearKey"> Forget stored API key</label>
@@ -143,6 +143,29 @@ Open a project to run commands in its directory.
     <div class="dialog-actions"><button class="secondary" data-close="usageDialog">Close</button></div>
   </div>
 </dialog>
+
+<dialog id="cloudConfigDialog">
+<form id="cloudConfigForm" class="dialog-body">
+<div class="dialog-title"><div><span class="eyebrow">EXECUTION GATEWAY</span><h2>Cloud control plane</h2></div><button type="button" class="tool-button" data-close="cloudConfigDialog">×</button></div>
+<p>Connect to your AdaptAI control plane. It provisions independent E2B Linux sandboxes, keeps repository files remote, and pauses idle environments. The OpenRouter key stays separate.</p>
+<label>Control plane URL<input id="cloudEndpoint" placeholder="http://localhost:8787" required type="url"></label>
+<label>Control plane access token<input id="cloudToken" type="password" autocomplete="off" placeholder="Token from your server"></label>
+<label class="check"><input id="cloudClearKey" type="checkbox"> Forget stored access token</label>
+<div id="cloudConfigStatus" class="model-caption"></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudConfigDialog">Cancel</button><button class="primary" type="submit">Save and check connection</button></div>
+</form></dialog>
+<dialog id="cloudLaunchDialog">
+<form id="cloudLaunchForm" class="dialog-body">
+<div class="dialog-title"><div><span class="eyebrow">NEW ENGINEERING SESSION</span><h2>Provision cloud workspace</h2></div><button type="button" class="tool-button" data-close="cloudLaunchDialog">×</button></div>
+<div class="route-gateway"><span>E2B · Isolated Linux</span><button type="button" class="secondary" id="cloudLaunchSettings">Configure gateway</button></div>
+<label>GitHub repository<input id="cloudRepo" placeholder="FreedomOperations/freedomdrive" required autocomplete="off"></label>
+<label>Base branch <small>optional; defaults to repository default</small><input id="cloudBase" placeholder="main" autocomplete="off"></label>
+<p>AdaptAI creates a new conversation and an isolated clone on a dedicated adaptai branch. It will not push changes to GitHub automatically. Running compute and retained storage may incur provider charges.</p>
+<label class="check"><input type="checkbox" id="cloudConsent" required> I authorize creating a paid cloud environment within the configured quota.</label>
+<div id="cloudLaunchStatus" class="model-caption"></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudLaunchDialog">Cancel</button><button id="cloudProvision" type="submit" class="primary">Provision environment</button></div>
+</form></dialog>
+<dialog id="cloudAuditDialog" class="wide-dialog"><div class="dialog-body"><div class="dialog-title"><h2>Environment audit</h2><button class="tool-button" data-close="cloudAuditDialog">×</button></div><div id="cloudAuditList" class="usage-history"></div><div class="dialog-actions"><button class="secondary" data-close="cloudAuditDialog">Close</button></div></div></dialog>
 
 <dialog id="inputDialog"><form id="inputForm" class="dialog-body"><div class="dialog-title"><h2 id="inputTitle">Enter value</h2><button type="button" data-close="inputDialog" class="tool-button">×</button></div><p id="inputDescription"></p><input id="inputValue" required aria-label="Value"><div class="dialog-actions"><button type="button" data-close="inputDialog" class="secondary">Cancel</button><button type="submit" class="primary">Confirm</button></div></form></dialog>
   <div id="toast" class="toast hidden" role="status"></div>

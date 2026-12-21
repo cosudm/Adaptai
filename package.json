@@ -1,13 +1,13 @@
 {
   "name": "adaptai-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Local-first AI development workspace",
   "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "check": "node --check src/router.cjs && node --check src/core.cjs && node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.js && node --test test/*.test.cjs",
+    "check": "node --check src/cloud-client.cjs && node --check src/router.cjs && node --check src/core.cjs && node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.js && node --test test/*.test.cjs",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "smoke": "electron . --smoke-test"

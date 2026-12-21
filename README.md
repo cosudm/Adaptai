@@ -77,3 +77,10 @@ The tests cover filesystem navigation, exclusive creation, containment, escaping
 - `src/preload.cjs`: narrowly scoped IPC bridge.
 - `src/index.html`, `src/styles.css`, `src/renderer.js`: desktop interface.
 - `test/core.test.cjs`, `test/router.test.cjs`: built-in Node tests.
+
+
+## Cloud execution (AdaptAI 0.3)
+
+Local projects still work directly on the computer. Click **Cloud session** to create a separate conversation-scoped Linux workspace. The desktop routes file editing, Git status and commits, remote shell jobs, and approved AI tool actions to that workspace. Each cloud conversation receives a distinct checkout branch (`adaptai/<conversation UUID>`) and sandbox. Local and cloud sessions coexist; this first version does not automatically synchronize your local filesystem with the cloud checkout.
+
+See [cloud deployment and FreedomDRIVE acceptance guide](cloud/README.md) for setup, security boundaries, retention, lifecycle behavior, and verification instructions. This phase is a single-tenant control plane with a durable disk session registry and an E2B adapter, not a production multi-tenant hosted service. No E2B account, cloud service, credentials, or FreedomDRIVE checkout is provisioned by the source alone.

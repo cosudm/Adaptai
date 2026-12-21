@@ -1,0 +1,68 @@
+# AdaptAI 0.3 cloud execution foundation
+
+## Architecture
+
+The Electron desktop remains the client. A small single-tenant HTTPS-authenticated control plane owns the provider credential, session registry, isolated repository checkout, lifecycle, remote file API, Git actions and bounded command jobs. The E2B provider adapter implements create, connect, pause, kill, checkout, files, Git and commands. Replace the adapter to integrate another managed Linux environment.
+
+The control plane is independent of OpenRouter. The existing desktop AI agent continues to require individual native approvals before its cloud tool calls. Direct manual terminal and Git actions run in the selected sandbox. There is no automatic git push, pull request creation, or deployed production modification.
+
+## Configuration
+
+Install Node.js 24, obtain an E2B API key from the E2B console, and use a dedicated project/account with provider-side spend and concurrency limits.
+
+In the repository root:
+
+    cd cloud
+    npm install
+    npm run check
+
+Set these environment variables on the machine or hosting service running the control plane. Use a dedicated random ADAPTAI_CONTROL_TOKEN of at least 32 characters. Example: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+| Variable | Meaning |
+|---|---|
+| E2B_API_KEY | Server-only E2B credential |
+| ADAPTAI_CONTROL_TOKEN | Single-tenant API bearer token, separate from OpenRouter |
+| ADAPTAI_ALLOWED_REPOS | Comma-separated GitHub owner/repo allowlist |
+| ADAPTAI_ALLOW_NETWORK | Explicit opt-in (1) to allow networking for Git clone and development commands; default off |
+| ADAPTAI_ALLOW_OUT | Optional comma-separated IP/CIDR egress allowlist passed to E2B; without it, enabling network allows broad internet access |
+| ADAPTAI_GITHUB_TOKEN | Optional short-lived read-only GitHub installation/access token with access to only the approved private repositories; rotate externally |
+| ADAPTAI_E2B_TEMPLATE | Linux template, defaults to base; must include Git and Python 3; use a custom Node-enabled template if needed |
+| ADAPTAI_MAX_ACTIVE | Active/unknown environment quota, default 3 |
+| ADAPTAI_IDLE_MINUTES | Idle pause interval, default 10, allowed 5–30 |
+| ADAPTAI_RETENTION_DAYS | Paused retention, default 7; verify provider plan/console |
+| ADAPTAI_STATE_FILE | Durable file path, default data/sessions.json |
+| ADAPTAI_BIND_HOST | Default loopback 127.0.0.1 |
+| PORT | Default 8787 |
+
+Run npm start in cloud/. For local development the desktop can reach http://localhost:8787. For an actual cloud deployment, host the control plane as a single replica using the provided Dockerfile, attach encrypted durable storage at /app/data (owned by the non-root node user), inject environment secrets via your hosting platform, and put it behind an HTTPS reverse proxy with restricted network access and request rate limits. Do not directly expose its unencrypted HTTP port. The system is single tenant; never share its token across independent users.
+
+The operator must explicitly enable network access and authorize the repo before provisioning. Optional GitHub token is provided to the clone command as a temporary environment-scoped Git configuration header rather than persisted in origin URL, logs or model context. This release does not mint or refresh installation tokens automatically. Restrict scope and expiration externally. Do not enter credentials in terminal commands or prompts.
+
+## Desktop
+
+Launch AdaptAI, choose Cloud session, then Configure gateway. Enter control plane HTTPS URL (or loopback development URL) and access token. Save and check connection. The desktop encrypts the token through system storage where available. Credentials stay separate from the OpenRouter configuration.
+
+Return to Cloud session, enter an allowlisted repo and optional base branch, and confirm explicit provisioning consent. A new project and conversation record are associated with a unique cloud sandbox. Use the Files, Terminal, Changes and AI agent panels as usual. The terminal streams bounded command output via polling; it is not a full PTY. Files are text-only under 2 MB; paths are canonicalized against the cloned checkout. An approved remote shell has broader access within that sandbox, but not to the desktop host.
+
+### Lifecycle
+
+- Provision: create private sandbox, clone one repository, create a dedicated conversation branch.
+- Running: commands, remote file operations and Git operations; user-approved agent actions use the same API.
+- Pause: idle sweeper requests a filesystem-only pause after inactivity; a provider-side timeout is also configured to pause rather than kill. Pause retains files, not running processes. The desktop also exposes explicit Pause.
+- Resume: reconnect explicitly using stored sandbox ID. If status is uncertain after a control plane restart or provider error, do not recreate a sandbox automatically.
+- Destroy: explicitly confirm permanent termination. Uncommitted cloud files may be lost; local conversation history remains.
+
+The sandbox template determines CPU and memory sizing; this release enforces active-environment quota and per-command/runtime timeouts, not an aggregate monetary cap. The registry is atomic JSON on persistent disk and retains the last 200 lifecycle events. Running jobs and their bounded live output are held in memory; restart may lose live logs, so write important build results into files in the sandbox. Repository state is preserved by provider pause; export/commit important work before retention expiry. Local conversation history is stored on the desktop. Status is the last confirmed control-plane state; provider console is authoritative for billing and actual sandbox availability. No external object store, database, distributed queue, automatic merge coordination, multi-tenant auth, usage billing ledger, or remote HTTP preview proxy is implemented in this foundation.
+
+## FreedomDRIVE reference acceptance
+
+Confirm the actual repository owner/name and access. The reference in the supplied recording was FreedomOperations/freedomdrive; GitHub connector access has not been verified. Set ADAPTAI_ALLOWED_REPOS appropriately and supply authorized, least-privilege private-read credentials if required. Do not grant production credentials to the sandbox.
+
+1. Open a new Cloud session, select FreedomDRIVE, approve provisioning, and observe Running.
+2. Confirm Terminal pwd and git status show the isolated clone and adaptai branch. Use Files to inspect repository structure.
+3. Configure OpenRouter and send: "Inspect this repository, identify one reproducible issue, propose a correction, and wait for approval before making changes." Enable Agent tools and approve only the intended read actions.
+4. Approve relevant remote edits and run the appropriate repository tests. Review the actual output and Git diff. No automated push is performed.
+5. Pause, resume, and verify the changed file and branch still exist. Create a second conversation and confirm its branch and filesystem are independent.
+6. Preserve work before destroying or retention expiry. Confirm no active sandbox remains in provider console.
+
+No live FreedomDRIVE checkout, paid sandbox provisioning or authenticated cloud acceptance test has been performed in the development environment. Run the included mock orchestration tests and this end-to-end acceptance sequence with your authorized environment.
