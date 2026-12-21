@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AdaptAI — Development workspace</title>
+  <style>*{box-sizing:border-box}
+:root{--bg:#101a29;--side:#152234;--panel:#112033;--surface:#1b2b3e;--surface2:#203348;--border:#2b4054;--text:#e9edf3;--muted:#91a5bb;--subtle:#718aa4;--accent:#50d3ba;--accent-soft:#1c494a;--accent-text:#062922;--red:#ffa99d;--shadow:#070d187a;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
+:root[data-theme=light]{--bg:#f1f5f8;--side:#e3ebf0;--panel:#f8fafc;--surface:#fff;--surface2:#e9f0f5;--border:#c8d5de;--text:#142c41;--muted:#506b80;--subtle:#627e93;--accent:#087f72;--accent-soft:#c3e9df;--accent-text:#fff;--red:#a6271a;--shadow:#20364820}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:var(--text);border:0;background:transparent;white-space:nowrap}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea,select{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:10px;min-width:0}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+button:hover:not(:disabled){filter:brightness(1.12)}
+.hidden{display:none!important}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--subtle);vertical-align:middle;margin-right:5px}.green{background:var(--accent)}
+.topbar{display:flex;height:69px;flex-shrink:0;align-items:center;border-bottom:1px solid var(--border);padding:0 20px;gap:24px;background:var(--side)}
+.brand{width:224px;display:flex;align-items:center;gap:11px;font-size:25px;font-weight:750;letter-spacing:-.9px;line-height:1}.brand-ai{color:var(--accent)}.brand small{display:block;font-size:9px;letter-spacing:1.55px;font-weight:650;color:var(--muted);margin-top:6px}.mark{width:38px;height:38px;display:grid;place-content:center;position:relative;border:1px solid var(--accent);border-radius:10px;transform:rotate(-8deg)}.mark i{height:5px;width:22px;display:block;margin:2px;background:var(--accent);border-radius:1px;transform:skew(-27deg)}.mark i:nth-child(2){width:16px;justify-self:end}.mark i:nth-child(3){width:10px;justify-self:end}
+.workspace-name{display:flex;align-items:center;gap:12px;flex:1;font-weight:600}.workspace-name small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}.workspace-icon{background:var(--surface2);border:1px solid var(--border);width:35px;height:35px;border-radius:8px;display:grid;place-items:center;color:var(--accent);font-size:20px}.top-actions{display:flex;align-items:center;gap:8px}.tool-button{height:32px;min-width:32px;border-radius:6px;display:inline-grid;place-items:center;font-size:18px;color:var(--muted)}.tool-button:hover{background:var(--surface2);color:var(--text)}
+.primary{padding:10px 14px;border-radius:7px;background:var(--accent);color:var(--accent-text);font-weight:650}.secondary{border:1px solid var(--border);border-radius:6px;padding:7px 11px;color:var(--text);background:var(--surface)}
+.layout{display:grid;grid-template-columns:244px minmax(365px,1fr) minmax(370px,1.19fr);flex:1;min-height:0;overflow:hidden}.layout.dock-hidden{grid-template-columns:244px minmax(0,1fr)}.layout.dock-hidden .dock{display:none}
+.sidebar{display:flex;flex-direction:column;gap:12px;padding:17px 12px 0;background:var(--side);border-right:1px solid var(--border);min-height:0;overflow:hidden}.new-chat{text-align:left;display:flex;align-items:center;gap:8px;font-size:13px;padding:11px 10px}.new-chat span{font-size:17px}kbd{margin-left:auto;font-family:inherit;font-size:10px;opacity:.7}.side-search{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:0 9px;color:var(--muted)}.side-search input{background:transparent;border:0;flex:1;width:100%;padding:9px 0;outline:none;font-size:13px}.section-label{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin:5px 4px 0}.section-label button{font-size:12px;letter-spacing:0;color:var(--muted);padding:3px}.section-label button:hover{color:var(--accent)}.project-list{overflow:auto;max-height:38%;min-height:42px}.project-line,.chat-line{display:flex;align-items:center;gap:6px;border-radius:6px;min-width:0;padding:2px 3px;margin:2px 0}.project-line.selected,.chat-line.selected{background:var(--surface2);border-left:2px solid var(--accent)}.project-line:hover,.chat-line:hover{background:var(--surface)}.project-button,.chat-button{text-align:left;flex:1;min-width:0;padding:8px 6px;overflow:hidden}.project-button b,.chat-button b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:550}.project-button small,.chat-button small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted);margin-top:3px}.side-icon{color:var(--accent);font-size:13px;flex-shrink:0;margin-right:5px}.row-actions{display:flex;align-items:center}.row-actions button{font-size:16px;color:var(--muted);padding:4px}.row-actions button:hover{color:var(--accent)}.chat-list{flex:1;overflow:auto;min-height:60px}.empty-small{font-size:13px;color:var(--muted);padding:14px 8px;line-height:1.5}.side-bottom{display:flex;align-items:center;gap:9px;padding:14px 0;border-top:1px solid var(--border);margin-top:auto}.local-icon{width:31px;height:31px;background:var(--accent-soft);color:var(--accent);border-radius:7px;display:grid;place-items:center}.side-bottom b{font-size:12px}.side-bottom small{display:block;font-size:11px;color:var(--muted);margin-top:3px}.side-bottom button{margin-left:auto;color:var(--muted)}
+.conversation,.dock{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}.conversation{border-right:1px solid var(--border)}.panel-heading{height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--border)}.eyebrow{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.3px;display:block}.panel-heading h2{font-size:17px;font-weight:600;letter-spacing:-.3px;margin:5px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:31vw}.messages{flex:1;overflow:auto;padding:24px 24px 12px;min-height:0;scrollbar-width:thin}.welcome{max-width:510px;margin:clamp(12px,6vh,72px) auto 20px;display:flex;flex-direction:column;align-items:flex-start}.welcome-symbol{width:56px;height:56px;border:1px solid var(--accent);border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);font-size:26px;color:var(--accent);margin-bottom:24px}.accent{color:var(--accent)}.welcome h1{font-size:clamp(28px,2.65vw,41px);line-height:1.12;letter-spacing:-1.6px;margin:11px 0;font-weight:680}.welcome p{max-width:420px;font-size:15px;color:var(--muted);line-height:1.65;margin:0 0 24px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.quick-grid button{text-align:left;white-space:normal;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:13px;min-height:100px;display:flex;flex-direction:column;gap:5px}.quick-grid button span{color:var(--accent);font-size:19px}.quick-grid b{font-size:13px}.quick-grid small{font-size:12px;color:var(--muted);line-height:1.35}.message{margin:0 0 22px;border-radius:9px;line-height:1.5;overflow-wrap:anywhere}.message-header{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;margin-bottom:9px}.avatar{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);font-size:15px}.message-content{white-space:pre-wrap;font-size:14px;line-height:1.7}.message.user .message-content{background:var(--surface);border:1px solid var(--border);padding:13px 15px;border-radius:8px}.message.tool{border:1px solid var(--border);background:var(--surface);padding:10px 12px;font-size:12px}.message.tool pre{max-height:140px;overflow:auto;white-space:pre-wrap;font-size:12px;color:var(--muted)}.message.error{color:var(--red)}.compose-area{padding:12px 20px 17px;background:var(--bg)}.context-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}.context-bar button{color:var(--accent)}.composer{border:1px solid var(--border);border-radius:11px;background:var(--surface);box-shadow:0 6px 20px var(--shadow);padding:10px}.composer:focus-within{border-color:var(--accent)}.composer textarea{resize:vertical;min-height:55px;max-height:200px;background:transparent;border:0;outline:none!important;width:100%;line-height:1.6;font-size:14px;padding:8px}.composer-footer{display:flex;align-items:center;gap:10px;padding:4px 3px 0}.switch{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer}.switch input{appearance:none;width:29px;height:17px;padding:0;border:1px solid var(--border);background:var(--surface2);position:relative;margin:0;border-radius:20px}.switch input:before{content:"";position:absolute;width:11px;height:11px;left:2px;top:2px;border-radius:50%;background:var(--muted)}.switch input:checked{background:var(--accent-soft);border-color:var(--accent)}.switch input:checked:before{left:14px;background:var(--accent)}.switch>span{display:none}.model-label{margin-left:auto;color:var(--muted);font-size:12px;max-width:135px;overflow:hidden;text-overflow:ellipsis}.send{height:36px;width:36px;background:var(--accent);color:var(--accent-text);border-radius:9px;font-size:23px;font-weight:700}.compose-note{display:flex;justify-content:space-between;font-size:11px;color:var(--subtle);gap:9px;margin-top:10px}.attachments{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}.attach-pill{background:var(--surface2);border-radius:5px;padding:5px 8px;font-size:12px;color:var(--muted)}
+.dock{background:var(--panel)}.pill{padding:6px 10px;border:1px solid var(--border);border-radius:30px;font-size:11px;color:var(--muted);max-width:145px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.dock-tabs{display:flex;align-items:stretch;padding:0 12px;gap:8px;height:44px;border-bottom:1px solid var(--border);flex-shrink:0}.dock-tabs button{padding:10px 10px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}.dock-tabs button.active{border-color:var(--accent);color:var(--accent);font-weight:650}.dock-tabs button span{margin-right:4px;font-size:15px}.pane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}.browser-tabs{display:flex;align-items:center;background:var(--side);padding:6px 10px;border-bottom:1px solid var(--border);height:46px;gap:8px}.browser-tabs #browserTabs{display:flex;min-width:0;flex:1;overflow:auto;gap:5px;scrollbar-width:none}.browser-tab{display:flex;min-width:105px;max-width:165px;border-radius:7px;border:1px solid transparent;align-items:center;padding:0 4px;background:var(--surface);color:var(--muted)}.browser-tab.active{color:var(--text);border-color:var(--border);background:var(--surface2)}.browser-tab button:first-child{padding:8px 7px;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;flex:1;font-size:12px}.browser-tab button:last-child{font-size:16px;padding:3px 6px;color:var(--muted)}.browser-toolbar{display:flex;align-items:center;padding:10px 12px;gap:5px;border-bottom:1px solid var(--border);background:var(--panel)}.browser-toolbar>button{border-radius:6px;min-width:27px;height:32px;font-size:21px;color:var(--muted)}.address{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:0 10px;flex:1;min-width:0;color:var(--muted)}.address input{border:0;background:transparent;flex:1;width:100%;outline:none;padding:8px 0;font-size:12px}.browser-host{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:var(--panel)}.browser-home{max-width:460px;width:100%;padding:22px;text-align:center}.browser-orb{display:grid;place-items:center;width:70px;height:70px;border:1px solid var(--border);border-radius:18px;background:var(--surface);font-size:45px;color:var(--accent);margin:0 auto 22px}.browser-home h2{font-size:27px;letter-spacing:-.7px;margin:0 0 9px}.browser-home p{font-size:14px;color:var(--muted);line-height:1.55;max-width:360px;margin:0 auto 25px}.browser-home form{display:flex;gap:8px}.browser-home form input{flex:1}.links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}.links button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;font-size:10px;color:var(--muted);white-space:normal}.links b{width:36px;height:36px;border:1px solid var(--border);border-radius:9px;display:grid;place-items:center;background:var(--surface2);font-size:12px;color:var(--text)}.pane-status{border-top:1px solid var(--border);padding:8px 12px;font-size:11px;color:var(--muted);min-height:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files-toolbar{display:flex;gap:5px;padding:10px;border-bottom:1px solid var(--border)}.files-toolbar label{flex:1;min-width:100px}.file-layout{display:flex;flex:1;min-height:0}.file-tree{width:35%;min-width:110px;overflow:auto;border-right:1px solid var(--border);padding:6px 2px;scrollbar-width:thin}.file-entry{display:block;text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;font-size:12px;color:var(--muted);border-radius:4px}.file-entry:hover,.file-entry.active{background:var(--surface2);color:var(--text)}.file-entry span{color:var(--accent);margin-right:6px}.editor{display:flex;flex-direction:column;flex:1;min-width:0}.editor-tabs{height:41px;display:flex;overflow:auto;background:var(--side);border-bottom:1px solid var(--border);gap:3px;flex-shrink:0}.editor-tab{display:flex;align-items:center;padding:3px 4px;border-bottom:2px solid transparent;max-width:165px;min-width:95px}.editor-tab.active{border-color:var(--accent);background:var(--surface2)}.editor-tab button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;flex:1;text-align:left}.editor-tab button:last-child{color:var(--muted);padding:5px}.editor-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px;border-bottom:1px solid var(--border)}.editor-bar span{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.editor-empty{flex:1;display:grid;place-content:center;text-align:center;padding:12px;color:var(--muted)}.editor-empty span{font-size:33px}.editor-empty h3{font-size:16px;margin:12px 0}.editor-empty p{font-size:12px;margin:0;line-height:1.5}.editor textarea{border:0;border-radius:0;outline:none!important;resize:none;flex:1;width:100%;min-height:0;font-family:"Cascadia Code",Consolas,monospace;font-size:13px;line-height:1.6;tab-size:2;background:var(--bg);padding:13px}
+.terminal-toolbar,.git-toolbar{display:flex;align-items:center;gap:8px;padding:13px;border-bottom:1px solid var(--border)}.terminal-toolbar>div,.git-toolbar>div{flex:1;min-width:0}.terminal-toolbar b,.git-toolbar b{font-size:14px}.terminal-toolbar small,.git-toolbar small{color:var(--muted);display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.terminal-pane pre{flex:1;overflow:auto;margin:0;padding:15px;background:var(--bg);font:13px/1.6 "Cascadia Code",Consolas,monospace;color:var(--accent);white-space:pre-wrap;overflow-wrap:anywhere}.term-form{display:flex;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--border)}.term-form span{font-family:monospace;color:var(--accent);font-size:15px}.term-form input{flex:1;font-family:Consolas,monospace}.git-actions,.git-commit{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border)}.git-actions button,.git-actions select{font-size:12px;padding:7px}.git-commit input{flex:1}.git-scroll{padding:12px;overflow:auto;flex:1}.git-scroll h3{font-size:13px;font-weight:650;color:var(--muted)}.git-scroll pre{font:12px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:7px;background:var(--bg);border:1px solid var(--border);margin:0 0 18px}.diff-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.statusbar{display:flex;align-items:center;gap:17px;justify-content:space-between;padding:6px 14px;background:var(--side);border-top:1px solid var(--border);font-size:11px;color:var(--muted);height:29px;flex-shrink:0}.statusbar #statusText{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}dialog{width:min(520px,90vw);border:1px solid var(--border);border-radius:13px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 35px 100px var(--shadow)}dialog::backdrop{background:#070f1ccb}.dialog-body{padding:24px;display:flex;flex-direction:column;gap:16px}.dialog-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-title h2{margin:5px 0 0;font-size:23px}.dialog-body p{font-size:14px;color:var(--muted);line-height:1.5;margin:0}.dialog-body label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:550}.dialog-body label.check{flex-direction:row;align-items:center}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}.toast{position:fixed;bottom:47px;right:20px;z-index:5;padding:12px 18px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface2);max-width:min(450px,70vw);box-shadow:0 6px 22px var(--shadow);font-size:13px}.toast.error{border-color:var(--red);color:var(--red)}
+@media(max-width:1120px){.layout{grid-template-columns:210px minmax(335px,1fr) minmax(360px,1.05fr)}.layout.dock-hidden{grid-template-columns:210px 1fr}.brand{width:190px}.new-chat kbd{display:none}.messages{padding:20px 16px}.panel-heading{padding:0 15px}.dock-tabs{padding:0 5px;gap:2px}.dock-tabs button{padding:10px 8px}.compose-area{padding:12px}.quick-grid button{padding:10px}.welcome{margin-top:16px}}
+
+.chat-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.usage-meter{font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:7px;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.message-metadata{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;color:var(--muted);font-size:11px;line-height:1.5}
+.message-metadata strong{color:var(--accent);font-weight:550}
+.gateway-presets{display:flex;gap:7px}.gateway-presets button{flex:1}
+dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
+.route-body{gap:12px}.route-gateway{display:flex;align-items:center;justify-content:space-between;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--accent);font-weight:650}
+.model-caption{font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.catalog-toolbar{display:flex;gap:7px}.catalog-toolbar .side-search{flex:1;display:flex;flex-direction:row;align-items:center}.catalog-toolbar input{padding:9px 0}
+.catalog-filters{display:flex;gap:13px;align-items:center;flex-wrap:wrap;padding:9px 0}.catalog-filters .check{font-size:12px;font-weight:400;flex-direction:row;align-items:center}.catalog-filters input{accent-color:var(--accent)}.catalog-filters .model-caption{margin-left:auto}
+.catalog-list{max-height:min(29vh,290px);min-height:95px;overflow:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg)}
+.catalog-row{display:flex;align-items:center;gap:7px;padding:9px;border-bottom:1px solid var(--border)}.catalog-row:last-child{border:0}.catalog-row.selected{background:var(--surface2)}
+.catalog-model{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;text-align:left;white-space:normal;padding:4px}.catalog-model b{font-size:13px;font-weight:600}.catalog-model span{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.catalog-model .model-rate{color:var(--accent)}.catalog-add{border:1px solid var(--border);border-radius:5px;color:var(--muted);padding:6px 8px;font-size:12px;flex-shrink:0}.catalog-add:hover{color:var(--accent)}
+.routing-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px}.routing-grid>div{display:flex;flex-direction:column;gap:8px;min-width:0}.routing-grid .check{flex-direction:row;font-size:12px;align-items:center;font-weight:400}.routing-grid small{font-size:11px;color:var(--muted)}
+.fallback-list{display:flex;flex-direction:column;gap:5px}.fallback-item{display:flex;align-items:center;gap:3px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px}.fallback-item span{flex:1;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fallback-item button{color:var(--muted);font-size:14px;padding:3px 5px}
+.fallback-add{display:flex;gap:5px}.fallback-add input{flex:1;min-width:0}.route-note{font-size:12px!important;margin-top:12px!important}
+.usage-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.usage-summary article{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:14px}.usage-summary article h3{margin:0 0 12px;font-size:13px;color:var(--muted);font-weight:550}.usage-summary .usage-value{font-size:24px;font-weight:650;color:var(--accent);margin:0 0 4px}.usage-summary small{display:block;font-size:12px;color:var(--muted);line-height:1.55}.usage-heading{display:flex;justify-content:space-between;align-items:center}.usage-heading h3{font-size:14px;margin:0}.usage-history{max-height:40vh;overflow:auto;border:1px solid var(--border);border-radius:8px}.usage-row{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid var(--border)}.usage-row:last-child{border:0}.usage-row>div{min-width:0}.usage-row b{display:block;font-size:13px;overflow-wrap:anywhere}.usage-row small{display:block;font-size:11px;margin-top:4px;color:var(--muted);overflow-wrap:anywhere}.usage-row .usage-cost{flex-shrink:0;color:var(--accent);font-size:13px;text-align:right}
+@media(max-width:650px){.routing-grid,.usage-summary{grid-template-columns:1fr}}
+
+.cloud-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 15px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}.cloud-controls>div{flex:1;min-width:115px}.cloud-state{font-size:12px;color:var(--accent);font-weight:650}.cloud-controls small{font-size:10px;display:block;color:var(--muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.cloud-controls button{font-size:11px;padding:6px 8px}.cloud-danger{border:1px solid var(--border);color:var(--red);border-radius:6px}.cloud-controls button:disabled{opacity:.4}.cloud-controls .cloud-state[data-state=unknown],.cloud-controls .cloud-state[data-state=error]{color:var(--red)}
+.top-actions #cloudLaunchBtn{white-space:nowrap;font-size:13px}.dialog-body label small{color:var(--muted);font-size:11px;font-weight:400}
+
+.preview-mode{margin-left:12px;padding:5px 10px;border:1px solid var(--accent);border-radius:20px;font-size:11px;color:var(--accent);white-space:nowrap} #previewPage{justify-content:center;text-align:center;padding:32px}#previewPage button{align-self:center}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>BROWSER PREVIEW</small></span></div>
+    <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
+    <span class="preview-mode" title="All desktop and AI actions are simulated. No API calls or charges.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+  </header>
+  <div class="layout" id="layout">
+    <aside class="sidebar">
+      <button id="newChat" class="primary new-chat"><span>＋</span> New conversation <kbd>Ctrl⇧N</kbd></button>
+      <label class="side-search"><span>⌕</span><input id="chatSearch" placeholder="Find conversations" aria-label="Find conversations"></label>
+      <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div>
+      <div class="project-list" id="projectList"></div>
+      <div class="section-label chat-heading">CONVERSATIONS <button id="archiveToggle" title="Toggle archived chats">Archive</button></div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Sample data in browser</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
+    </aside>
+    <main class="conversation">
+      <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
+      <div id="cloudControls" class="cloud-controls hidden"><div><span id="cloudState" class="cloud-state">Cloud environment</span><small id="cloudBranch"></small></div><button id="cloudRefresh" class="secondary">Status</button><button id="cloudResume" class="secondary">Resume</button><button id="cloudPause" class="secondary">Pause</button><button id="cloudAudit" class="secondary">Audit</button><button id="cloudTerminate" class="cloud-danger">Destroy</button></div><div id="messages" class="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol" aria-hidden="true"><span>◆</span></div>
+          <span class="eyebrow accent">YOUR DEVELOPMENT PARTNER</span>
+          <h1>Make the next move.</h1>
+          <p>Ask a question, explore your codebase, or plan a change. Your project and its tools are just a tab away.</p>
+          <div class="quick-grid">
+            <button data-prompt="Inspect this project and explain its architecture."><span>◈</span><b>Explore a codebase</b><small>Understand project structure</small></button>
+            <button data-prompt="Help me plan the next feature and identify the files I should change."><span>⌘</span><b>Plan a feature</b><small>Outline an implementation</small></button>
+            <button data-prompt="Review the project's current Git changes and flag potential issues."><span>⑂</span><b>Review changes</b><small>Find issues before commit</small></button>
+            <button data-prompt="Help me debug a failing build. Ask me for the error and relevant context."><span>⌁</span><b>Debug a build</b><small>Investigate problems</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="compose-area">
+        <div class="context-bar"><span id="contextChip"><span class="dot"></span> No project selected</span><button id="attachFile" title="Attach current editor file to next prompt">＋ File context</button></div>
+        <div id="attachments" class="attachments"></div>
+        <form id="composer" class="composer">
+          <textarea id="promptInput" rows="3" placeholder="Ask AdaptAI or describe a task…" aria-label="Message"></textarea>
+          <div class="composer-footer">
+            <label class="switch"><input type="checkbox" id="agentToggle"><span></span> Agent tools</label>
+            <button type="button" id="modelLabel" class="model-label" title="Choose model, provider and fallbacks">Choose model</button>
+            <button type="submit" id="sendBtn" class="send" title="Send message" aria-label="Send message">↑</button>
+          </div>
+        </form>
+        <div class="compose-note">Simulated AI and tools. <span id="providerState">Provider not configured</span></div>
+      </div>
+    </main>
+    <section class="dock" id="dock">
+      <div class="panel-heading dock-heading"><div><span class="eyebrow">WORKBENCH</span><h2>Workspace tools</h2></div><span id="dockProject" class="pill">No project</span></div>
+      <nav class="dock-tabs" aria-label="Workspace tools">
+        <button data-pane="browser" class="active"><span>◉</span> Browser</button>
+        <button data-pane="files"><span>▤</span> Files</button>
+        <button data-pane="terminal"><span>›_</span> Terminal</button>
+        <button data-pane="git"><span>⑂</span> Changes</button>
+      </nav>
+      <div class="pane browser-pane" id="browserPane">
+        <div class="browser-tabs"><div id="browserTabs"></div><button id="addTab" class="tool-button" aria-label="New browser tab" title="New browser tab">＋</button></div>
+        <form class="browser-toolbar" id="addressForm">
+          <button type="button" id="backBtn" title="Back" aria-label="Back">‹</button><button type="button" id="forwardBtn" title="Forward" aria-label="Forward">›</button><button type="button" id="reloadBtn" title="Reload" aria-label="Reload">⟳</button>
+          <label class="address"><span>⌕</span><input id="address" placeholder="Enter a URL or search the web" autocomplete="off" aria-label="Address"></label>
+          <button type="button" id="externalBtn" title="Open in system browser" aria-label="Open in system browser">↗</button>
+        </form>
+        <div id="browserHost" class="browser-host">
+          <div class="browser-home" id="browserHome">
+            <div class="browser-orb" aria-hidden="true"><span>◎</span></div>
+            <h2>Stay in your workflow.</h2><p>Open docs, preview local apps, or navigate any web page without leaving your project.</p>
+            <form id="homeSearch"><input id="homeAddress" placeholder="Search or enter URL" aria-label="Search or enter URL"><button class="primary" type="submit">Go</button></form>
+            <div class="links"><button data-url="https://github.com"><b>GH</b>GitHub</button><button data-url="https://developer.mozilla.org"><b>MD</b>MDN</button><button data-url="https://stackoverflow.com"><b>SO</b>Stack Overflow</button><button data-url="http://localhost:3000"><b>LP</b>Local preview</button></div>
+          </div>
+        </div>
+        <div id="browserStatus" class="pane-status">Browser ready</div>
+      </div>
+      <div class="pane file-pane hidden" id="filesPane">
+        <div class="files-toolbar"><label class="side-search"><span>⌕</span><input id="fileSearch" placeholder="Find a file" aria-label="Find a file"></label><button id="refreshFiles" class="tool-button" title="Refresh file explorer">⟳</button><button id="newFile" class="tool-button" title="Create file">＋</button><button id="newFolder" class="tool-button" title="Create folder">▱</button></div>
+        <div class="file-layout">
+          <div id="fileTree" class="file-tree"><div class="empty-small">Open a project to browse files.</div></div>
+          <div class="editor"><div id="editorTabs" class="editor-tabs"></div><div class="editor-bar"><span id="editorPath">No file selected</span><button id="saveFile" class="secondary" disabled>Save</button></div>
+            <div id="editorEmpty" class="editor-empty"><span>▤</span><h3>Open a file</h3><p>Choose a source file in the explorer to edit it here.</p></div>
+            <textarea id="editorText" class="hidden" spellcheck="false" aria-label="File contents"></textarea><div id="editorStatus" class="pane-status">Text editor</div>
+          </div>
+        </div>
+      </div>
+      <div class="pane terminal-pane hidden" id="terminalPane">
+        <div class="terminal-toolbar"><div><span class="dot green"></span> <b id="terminalName">Local shell</b><small id="terminalRoot">Select a project</small></div><button id="clearTerm" class="secondary">Clear</button><button id="stopTerm" class="secondary" disabled>Stop</button></div>
+        <pre id="terminalOutput" tabindex="0">AdaptAI local terminal
+Open a project to run commands in its directory.
+</pre>
+        <form id="termForm" class="term-form"><span>$</span><input id="termCommand" placeholder="Enter shell command" autocomplete="off" aria-label="Terminal command" disabled><button class="primary" id="runCommand" disabled>Run</button></form>
+        <form id="termInputForm" class="term-form hidden"><span>stdin</span><input id="termInput" placeholder="Input to running process" aria-label="Terminal input"><button class="secondary">Send</button></form>
+        <div class="pane-status" id="termStatus">One command at a time · command history with ↑ / ↓</div>
+      </div>
+      <div class="pane git-pane hidden" id="gitPane">
+        <div class="git-toolbar"><div><b>Source control</b><small id="gitBranch">No repository selected</small></div><button id="refreshGit" class="secondary">Refresh</button></div>
+        <div class="git-actions"><button id="initGit" class="secondary">Initialize</button><button id="newBranch" class="secondary">New branch</button><select id="branchSelect" aria-label="Switch Git branch"><option>Switch branch…</option></select><button id="stageAll" class="secondary">Stage all</button><button id="unstageAll" class="secondary">Unstage all</button></div>
+        <form id="commitForm" class="git-commit"><input id="commitMessage" placeholder="Commit message" aria-label="Commit message"><button class="primary">Commit</button></form>
+        <div class="git-scroll"><h3>Status</h3><pre id="gitStatus">Open a local Git repository.</pre><div class="diff-heading"><h3>Changes</h3><button id="reviewDiff" class="secondary">Review with AI</button></div><pre id="gitDiff">No diff loaded.</pre></div>
+      </div>
+    </section>
+  </div>
+  <footer class="statusbar"><span><i class="dot green"></i> AdaptAI 0.3</span><span id="statusText">Ready</span><span id="clock">Local</span></footer>
+  <dialog id="settingsDialog"><form id="settingsForm" class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">PREFERENCES</span><h2>AI provider</h2></div><button type="button" class="tool-button" data-close="settingsDialog">×</button></div>
+    <p>Choose OpenRouter as the gateway to discover and route between models, or configure another compatible service. Keys stay in the desktop main process.</p>
+    <button id="cloudSettings" type="button" class="secondary">Cloud execution settings</button><div class="gateway-presets"><button type="button" id="openRouterPreset" class="secondary">Use OpenRouter</button><button type="button" id="customPreset" class="secondary">Use OpenAI</button></div><label>API base URL<input id="providerUrl" type="url" required placeholder="https://api.openai.com/v1"></label>
+    <label>Default model identifier<input id="providerModel" required placeholder="openrouter/auto"></label>
+    <label>API key (optional for local providers)<input id="providerKey" type="password" autocomplete="off" placeholder="API key"></label>
+    <label class="check"><input type="checkbox" id="clearKey"> Forget stored API key</label>
+    <div id="keyStatus" class="pane-status"></div><button id="openRouterKeys" type="button" class="secondary">OpenRouter API keys</button>
+    <label>Appearance<select id="themeSelect"><option value="dark">Midnight</option><option value="light">Daylight</option></select></label>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="settingsDialog">Cancel</button><button class="primary" type="submit">Save preferences</button></div>
+  </form></dialog>
+  <dialog id="routeDialog" class="wide-dialog">
+  <form id="routeForm" class="dialog-body route-body">
+    <div class="dialog-title"><div><span class="eyebrow">CONVERSATION ROUTING</span><h2>Choose your intelligence</h2></div><button type="button" class="tool-button" data-close="routeDialog" aria-label="Close">×</button></div>
+    <div class="route-gateway"><span id="routeGateway">OpenRouter</span><button id="routeSettings" class="secondary" type="button">Gateway settings</button></div>
+    <label>Primary model<input id="routeModel" required placeholder="openrouter/auto" autocomplete="off"></label>
+    <div id="routeCapability" class="model-caption"></div>
+    <section id="routerCatalog" class="router-catalog">
+      <div class="catalog-toolbar"><label class="side-search"><span>⌕</span><input id="modelSearch" placeholder="Search models or model authors" aria-label="Search model catalog"></label><button class="secondary" id="refreshCatalog" type="button">Refresh</button></div>
+      <div class="catalog-filters"><label class="check"><input id="freeModels" type="checkbox"> Free text models</label><label class="check"><input id="toolsModels" type="checkbox"> Tool calling</label><span id="catalogCount" class="model-caption"></span></div>
+      <div id="catalogList" class="catalog-list" role="list"></div>
+      <div class="model-caption" id="catalogStatus" role="status">Discovering OpenRouter models…</div>
+      <div class="routing-grid">
+        <div><label>Upstream provider<select id="routeProvider"><option value="">Automatic routing</option></select></label><div id="endpointsStatus" class="model-caption"></div><label class="check"><input id="strictProvider" type="checkbox"> Restrict to this provider endpoint</label></div>
+        <div><label>Fallback models <small>(up to 3)</small></label><div id="fallbackList" class="fallback-list"></div><div class="fallback-add"><input id="fallbackInput" placeholder="author/model-id" aria-label="Fallback model ID"><button type="button" class="secondary" id="addFallback">Add</button></div></div>
+      </div>
+      <p class="route-note">Catalog prices are advertised text rates per million tokens, not a spending cap. OpenRouter tries fallbacks in order; another model or provider may have different pricing. The free filter filters the catalog only.</p>
+    </section>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="routeDialog">Cancel</button><button type="submit" class="primary">Use this routing</button></div>
+  </form>
+</dialog>
+<dialog id="usageDialog" class="wide-dialog">
+  <div class="dialog-body"><div class="dialog-title"><div><span class="eyebrow">USAGE &amp; COST</span><h2>Intelligence usage</h2></div><button class="tool-button" type="button" data-close="usageDialog" aria-label="Close">×</button></div>
+    <p>Recorded response usage from your local conversations, including individual agent turns. Costs are API-reported; unreported or failed requests may still incur charges.</p>
+    <div class="usage-summary" id="usageSummary"></div><div class="usage-heading"><h3>Current conversation requests</h3><span id="usageCount" class="model-caption"></span></div><div class="usage-history" id="usageHistory"></div>
+    <div class="dialog-actions"><button class="secondary" data-close="usageDialog">Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="cloudConfigDialog">
+<form id="cloudConfigForm" class="dialog-body">
+<div class="dialog-title"><div><span class="eyebrow">EXECUTION GATEWAY</span><h2>Cloud control plane</h2></div><button type="button" class="tool-button" data-close="cloudConfigDialog">×</button></div>
+<p>Connect to your AdaptAI control plane. It provisions independent E2B Linux sandboxes, keeps repository files remote, and pauses idle environments. The OpenRouter key stays separate.</p>
+<label>Control plane URL<input id="cloudEndpoint" placeholder="http://localhost:8787" required type="url"></label>
+<label>Control plane access token<input id="cloudToken" type="password" autocomplete="off" placeholder="Token from your server"></label>
+<label class="check"><input id="cloudClearKey" type="checkbox"> Forget stored access token</label>
+<div id="cloudConfigStatus" class="model-caption"></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudConfigDialog">Cancel</button><button class="primary" type="submit">Save and check connection</button></div>
+</form></dialog>
+<dialog id="cloudLaunchDialog">
+<form id="cloudLaunchForm" class="dialog-body">
+<div class="dialog-title"><div><span class="eyebrow">NEW ENGINEERING SESSION</span><h2>Provision cloud workspace</h2></div><button type="button" class="tool-button" data-close="cloudLaunchDialog">×</button></div>
+<div class="route-gateway"><span>E2B · Isolated Linux</span><button type="button" class="secondary" id="cloudLaunchSettings">Configure gateway</button></div>
+<label>GitHub repository<input id="cloudRepo" placeholder="FreedomOperations/freedomdrive" required autocomplete="off"></label>
+<label>Base branch <small>optional; defaults to repository default</small><input id="cloudBase" placeholder="main" autocomplete="off"></label>
+<p>AdaptAI creates a new conversation and an isolated clone on a dedicated adaptai branch. It will not push changes to GitHub automatically. This demo does not create compute, contact GitHub, or incur charges.</p>
+<label class="check"><input type="checkbox" id="cloudConsent" required> I understand this is a simulated cloud environment.</label>
+<div id="cloudLaunchStatus" class="model-caption"></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudLaunchDialog">Cancel</button><button id="cloudProvision" type="submit" class="primary">Provision environment</button></div>
+</form></dialog>
+<dialog id="cloudAuditDialog" class="wide-dialog"><div class="dialog-body"><div class="dialog-title"><h2>Environment audit</h2><button class="tool-button" data-close="cloudAuditDialog">×</button></div><div id="cloudAuditList" class="usage-history"></div><div class="dialog-actions"><button class="secondary" data-close="cloudAuditDialog">Close</button></div></div></dialog>
+
+<dialog id="inputDialog"><form id="inputForm" class="dialog-body"><div class="dialog-title"><h2 id="inputTitle">Enter value</h2><button type="button" data-close="inputDialog" class="tool-button">×</button></div><p id="inputDescription"></p><input id="inputValue" required aria-label="Value"><div class="dialog-actions"><button type="button" data-close="inputDialog" class="secondary">Cancel</button><button type="submit" class="primary">Confirm</button></div></form></dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script>(()=>{
+const S='adaptai-preview-v03:',read=(k,d)=>{try{return JSON.parse(localStorage.getItem(S+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(S+k,JSON.stringify(v))}catch{}},clone=x=>JSON.parse(JSON.stringify(x)),id=()=>crypto.randomUUID(),wait=(m=220)=>new Promise(r=>setTimeout(r,m)),events={};
+const emit=(name,arg)=>(events[name]||[]).forEach(f=>f(arg));
+const seed={id:'demo-linux',name:'AdaptAI · demo',root:'/workspace/Adaptai',kind:'cloud',repo:'cosudm/Adaptai',base:'main',conversationId:'demo-chat',pinned:true,environment:{state:'running',branch:'adaptai/demo-chat',sandboxId:'preview-only',audit:[{event:'Demo initialized',detail:'No remote compute was provisioned',at:Date.now()}]}};
+let projects=read('projects',[seed]),config=read('config',{endpoint:'https://openrouter.ai/api/v1',model:'openrouter/auto',hasKey:true,encrypted:false});
+const samples={'README.md':'# AdaptAI Desktop\n\nBrowser preview — demonstration workspace.\n\n- Chat with configurable model routing\n- Isolated Linux session lifecycle\n- Files, terminal, and Git tools\n','package.json':'{\n  "name": "adaptai",\n  "version": "0.3.0",\n  "scripts": { "start": "electron ." }\n}\n','src/main.cjs':'// AdaptAI desktop entry point (illustrative)\nconst { app, BrowserWindow } = require("electron");\napp.whenReady().then(() => {\n  const win = new BrowserWindow({ width: 1440, height: 900 });\n  win.loadFile("src/index.html");\n});\n','src/renderer.js':'// Sample workspace file\nconst workspace = { name: "AdaptAI", mode: "cloud" };\nconsole.log(workspace);\n','src/styles.css':':root { --accent: #50d3ba; --background: #101a29; }\nbody { margin: 0; background: var(--background); }\n'};
+let trees=read('trees',{}),dirs=read('dirs',{}),git=read('git',{}),tabs={},activePage=null;
+function files(p){return trees[p]||(trees[p]={...samples})}function persist(){save('projects',projects);save('trees',trees);save('dirs',dirs);save('git',git)}
+function valid(path){if(!path||path.includes('..')||path.startsWith('/')||path.includes('\\'))throw Error('Enter a project-relative path.');return path}
+function entries(p){const m={};for(const key of [...Object.keys(files(p)),...(dirs[p]||[]).map(d=>d+'/')]){const parts=key.split('/').filter(Boolean);for(let i=0;i<parts.length;i++){const path=parts.slice(0,i+1).join('/');m[path]={path,name:parts[i],kind:i<parts.length-1||key.endsWith('/')?'directory':'file'}}}return Object.values(m).sort((a,b)=>a.kind===b.kind?a.path.localeCompare(b.path):a.kind==='directory'?-1:1)}
+function newProject(data){projects.push(data);persist();return clone(data)}
+function proj(p){const item=projects.find(x=>x.id===p);if(!item)throw Error('Project unavailable');return item}
+function state(p){return git[p]||(git[p]={branch:proj(p).environment?.branch||'main',branches:['main','feature/workspace'],staged:false,dirty:true})}
+const diff='diff --git a/src/renderer.js b/src/renderer.js\n@@ -1,2 +1,2 @@\n-const mode = "local";\n+const mode = "cloud";\n // Sample diff';
+const models=[
+{id:'openrouter/auto',name:'Auto Router',author:'OpenRouter',tools:true,free:false,context:128000},
+{id:'demo/code-pro',name:'Code Pro (sample)',author:'Demo',tools:true,free:false,context:128000,prompt:.000001,completion:.000004},
+{id:'demo/reasoning',name:'Reasoning (sample)',author:'Demo',tools:true,free:false,context:64000,prompt:.000002,completion:.000006},
+{id:'demo/fast:free',name:'Fast Free (sample)',author:'Demo',tools:true,free:true,context:32000,prompt:0,completion:0},
+{id:'demo/text:free',name:'Text Free (sample)',author:'Demo',tools:false,free:true,context:16000,prompt:0,completion:0}];
+function updateTab(tid){const t=tabs[tid];if(t)emit('browser:update',{id:tid,url:t.history[t.pos],title:new URL(t.history[t.pos]).hostname,loading:false,back:t.pos>0,forward:t.pos<t.history.length-1})}
+function target(v){v=v.trim();if(!/^https?:\/\//i.test(v))v=/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v);const u=new URL(v);if(!['https:','http:'].includes(u.protocol))throw Error('Only HTTP(S) pages supported');return u.href}
+function renderPage(tid){let host=document.getElementById('browserHost'),page=document.getElementById('previewPage');if(!host)return;if(!page){page=document.createElement('div');page.id='previewPage';page.className='browser-home hidden';host.append(page)}page.classList.toggle('hidden',!tid);if(!tid||!tabs[tid])return;const u=tabs[tid].history[tabs[tid].pos];page.replaceChildren();const heading=document.createElement('h2');heading.textContent=new URL(u).hostname;const p=document.createElement('p');p.textContent='Browser navigation is simulated here. Open the destination in a separate tab to visit the live site.';const b=document.createElement('button');b.className='primary';b.textContent='Open live destination ↗';b.onclick=()=>window.open(u,'_blank','noopener,noreferrer');page.append(heading,p,b)}
+let pending={};
+window.adaptai={
+on:(name,fn)=>(events[name]||(events[name]=[])).push(fn),
+projects:{list:async()=>clone(projects),add:async()=>{const name=prompt('Name a simulated local project','My project');if(!name)return null;return newProject({id:id(),name,root:'/demo/'+name,kind:'local'})},patch:async(p,x)=>{Object.assign(proj(p),x);persist();return clone(proj(p))},remove:async(p)=>{projects=projects.filter(x=>x.id!==p);persist()},reveal:async()=>emit('notice','Preview mode: no local folder is accessed.')},
+files:{list:async(p,r)=>entries(p).filter(e=>e.path.split('/').slice(0,-1).join('/')===r),find:async(p,q)=>entries(p).filter(e=>e.path.toLowerCase().includes(q.toLowerCase())),read:async(p,f)=>files(p)[f]??'',write:async(p,f,t)=>{files(p)[valid(f)]=t;persist()},create:async(p,f)=>{f=valid(f);if(f in files(p))throw Error('File exists');files(p)[f]='';persist()},mkdir:async(p,f)=>{(dirs[p]||(dirs[p]=[])).push(valid(f));persist()}},
+git:{status:async(p)=>{const g=state(p);return {status:'## '+g.branch+(g.dirty?'\n'+(g.staged?'M  ':' M ')+'src/renderer.js':''),branches:[...new Set([...g.branches,g.branch])],staged:g.dirty&&g.staged?diff:'',diff:g.dirty&&!g.staged?diff:''}},action:async(p,a,v)=>{const g=state(p);if(a==='stage')g.staged=true;if(a==='unstage')g.staged=false;if(a==='branch'||a==='switch'){g.branch=v;g.branches.push(v)}if(a==='commit'){g.dirty=false;g.staged=false}persist();return 'Demo Git action: '+a}},
+terminal:{run:async(p,t,c)=>{pending[t]=setTimeout(()=>{const cmd=c.trim(),out=cmd==='pwd'?proj(p).root:cmd==='ls'||cmd==='ls -la'?'README.md  package.json  src':cmd==='git status'?'On branch '+state(p).branch:cmd==='node --version'?'v24.0.0 (sample)':cmd==='npm run check'?'Demo check completed successfully (simulated)':cmd.startsWith('echo ')?cmd.slice(5):'Command recorded in preview. No shell process was executed.';emit('terminal:data',{id:t,text:'[demo] '+out+'\n'});emit('terminal:exit',{id:t,code:0});delete pending[t]},500)},input:async(t,v)=>emit('terminal:data',{id:t,text:'[demo input] '+v}),stop:async(t)=>{clearTimeout(pending[t]);delete pending[t];emit('terminal:exit',{id:t,code:null})}},
+browser:{open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{delete tabs[t];if(activePage===t)renderPage(null)}},
+settings:{get:async()=>clone(config),save:async(v)=>{config={endpoint:v.endpoint,model:v.model,hasKey:!v.clearKey,encrypted:false};save('config',config);return clone(config)}},
+router:{catalog:async()=>{await wait();return {data:models,fetchedAt:Date.now()}},endpoints:async()=>({data:[{name:'Demo provider A',tag:'demo-a',tools:true},{name:'Demo provider B',tag:'demo-b',tools:false}]})},
+cloud:{config:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),configure:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),health:async()=>({provider:'Demo E2B',maxActive:3,idleMinutes:30,networkEnabled:false}),create:async(v)=>{await wait(700);return newProject({...seed,id:id(),name:v.repo.split('/').pop(),repo:v.repo,base:v.base||'main',conversationId:v.conversationId,environment:{state:'running',branch:'adaptai/'+v.conversationId.slice(0,8),sandboxId:'preview-only',audit:[{event:'Simulated provision',detail:'No external service called',at:Date.now()}]}})},action:async(p,a)=>{const e=proj(p).environment;if(a!=='status'){e.state=({pause:'paused',resume:'running',terminate:'terminated'})[a]||e.state;e.audit.push({event:'Simulated '+a,detail:'Browser-only lifecycle change',at:Date.now()});persist()}return clone(e)}},
+ai:{complete:async({messages,route,agent})=>{await wait(650);const last=messages.at(-1),asked=String(last?.content||'');const result='[Demo response — no model request sent]\n\nI can help explore the project, plan an implementation, and review changes. In this browser preview, the Files, Terminal and Changes tabs contain sample data. Try opening README.md, attaching it to a conversation, or using the model selector to configure fallback routing.';if(agent&&last?.role==='user'&&asked.toLowerCase().includes('inspect'))return {role:'assistant',content:'[Demo] I can request a file listing for this workspace.',tool_calls:[{id:id(),type:'function',function:{name:'list_files',arguments:'{"path":""}'}}],requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:60,completion:20,total:80,cost:0}};return {role:'assistant',content:result,requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:Math.ceil(asked.length/4),completion:80,total:Math.ceil(asked.length/4)+80,cost:0}}},tool:async(p,name)=>confirm('Approve simulated '+name+'? No real tool executes.')?entries(p):{error:'Declined'}}
+};
+if(!localStorage.getItem('adaptai.project')){localStorage.setItem('adaptai.project',JSON.stringify('demo-linux'))}
+document.addEventListener('DOMContentLoaded',()=>{for(const k of ['providerKey','cloudToken']){const x=document.getElementById(k);if(x){x.disabled=true;x.placeholder='Disabled in browser preview'}}});
+})();</script><script>'use strict';
+const api=window.adaptai;
+const $=id=>document.getElementById(id);
+const el=(tag,className,text)=>{const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;};
+const button=(text,fn,title)=>{const b=el('button','',text);b.type='button';b.addEventListener('click',()=>safe(fn));if(title)b.title=title;return b;};
+const uid=()=>crypto.randomUUID();
+const getStored=(key,fallback)=>{try {return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+function setStored(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){notify('Unable to persist local state: '+e.message,true);}}
+let projects=[],projectId=getStored('adaptai.project',null),chats=getStored('adaptai.chats',[]),chatId=getStored('adaptai.chat',null),showArchive=false;
+let pane='browser',provider={},busy=false,attachments=[],editorSets=new Map(),treeCache=new Map(),expanded=new Set(),gitData=null,searchToken=0;
+let browserTabs=[{id:uid(),label:'New tab',url:'',ready:false}],activeBrowser=browserTabs[0].id,modal=false;
+let terminals=new Map(),activeTerm=null,termHistory=[],historyIndex=0;
+let toastTimer;
+let cloudBusy=false,cloudConfig={},cloudPolling=false;
+let catalog=[],catalogState=null,catalogLoading=false,catalogError='',routeDraft=null,draftRoute=null,endpointRequest=0;
+function notify(text,error=false){$('statusText').textContent=String(text);const t=$('toast');t.textContent=String(text);t.classList.toggle('error',error);t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3600);}
+function errText(e){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': Error: /,'');}
+async function safe(fn){try{return await fn();}catch(e){notify(errText(e),true);}}
+function activeProject(){return projects.find(p=>p.id===projectId)||null;}
+function activeChat(){return chats.find(c=>c.id===chatId)||null;}
+function persistChats(){setStored('adaptai.chats',chats);setStored('adaptai.chat',chatId);setStored('adaptai.project',projectId);}
+function editorSet(){const key=projectId||'none';if(!editorSets.has(key))editorSets.set(key,{docs:new Map(),active:null});return editorSets.get(key);}
+function selectedDoc(){const set=editorSet();return set.docs.get(set.active);}
+function activeTab(){return browserTabs.find(t=>t.id===activeBrowser);}
+function currentTerm(){if(!projectId)return null;if(!terminals.has(projectId))terminals.set(projectId,{text:'AdaptAI demo shell ready.\n',id:null,history:[]});return terminals.get(projectId);}
+function renderHeader(){
+  const p=activeProject();
+  $('workspaceTitle').textContent=p?p.name:'Personal workspace';
+  $('workspaceSub').textContent=p?p.root:'Local environment';
+  $('workspaceSub').title=p?.root||'';
+  $('dockProject').textContent=p?p.name:'No project';
+  $('contextChip').replaceChildren(el('span','dot '+(p?'green':'')),document.createTextNode(p?p.name:' No project selected'));
+  $('terminalRoot').textContent=p?p.root:'Select a project';
+  $('terminalName').textContent=p?.kind==='cloud'?'Cloud shell · Linux':'Local shell';
+  $('workspaceIcon').textContent=p?.kind==='cloud'?'☁':'◫';renderCloudControls();
+  $('termCommand').disabled=!p;
+  $('runCommand').disabled=!p||!!currentTerm()?.id;
+  $('agentToggle').disabled=!p||busy;
+}
+function renderProjects(){
+  const container=$('projectList');container.replaceChildren();
+  if(!projects.length)container.append(el('div','empty-small','No projects yet. Open a folder to get started.'));
+  for(const p of [...projects].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||a.name.localeCompare(b.name))){
+    const row=el('div','project-line'+(p.id===projectId?' selected':''));
+    const select=button('',()=>switchProject(p.id),p.root);select.className='project-button';
+    const name=el('b','');name.append(el('span','side-icon',p.kind==='cloud'?'☁':p.pinned?'◆':'▱'),document.createTextNode(p.name));
+    select.append(name,el('small','',p.root));
+    const actions=el('div','row-actions');
+    actions.append(button(p.pinned?'◇':'♧',async()=>{const changed=await api.projects.patch(p.id,{pinned:!p.pinned});projects=projects.map(v=>v.id===p.id?changed:v);renderProjects();},p.pinned?'Unpin project':'Pin project'),
+      button('⋯',()=>projectOptions(p),'Project options'));
+    row.append(select,actions);container.append(row);
+  }
+}
+async function projectOptions(p){
+  const action=await ask('Project options','Enter rename, reveal, or remove. Removing a project only removes it from AdaptAI.','rename');
+  if(!action)return;
+  if(action==='rename'){const name=await ask('Rename project','Choose a display name.',p.name);if(name){const updated=await api.projects.patch(p.id,{name});projects=projects.map(v=>v.id===p.id?updated:v);renderProjects();renderHeader();}}
+  else if(action==='reveal')await api.projects.reveal(p.id);
+  else if(action==='remove'){if(await ask('Remove project?','Type REMOVE to confirm. Files and conversations remain on disk.','')!=='REMOVE')return;await api.projects.remove(p.id);projects=projects.filter(x=>x.id!==p.id);if(projectId===p.id)await switchProject(null);renderProjects();}
+  else notify('Choose rename, reveal, or remove.',true);
+}
+function renderChats(){
+  const list=$('chatList');list.replaceChildren();
+  $('archiveToggle').textContent=showArchive?'Active':'Archive';
+  const query=$('chatSearch').value.toLowerCase().trim();
+  const filtered=chats.filter(c=>!!c.archived===showArchive&&(!query||(c.title+' '+c.messages.map(m=>m.content||'').join(' ')).toLowerCase().includes(query))).sort((a,b)=>b.updated-a.updated);
+  if(!filtered.length)list.append(el('div','empty-small',showArchive?'No archived conversations.':'Start a conversation to add it here.'));
+  for(const c of filtered){
+    const row=el('div','chat-line'+(c.id===chatId?' selected':''));
+    const select=button('',()=>selectChat(c.id),c.title);select.className='chat-button';
+    const name=el('b','');name.append(el('span','side-icon','◌'),document.createTextNode(c.title));
+    select.append(name,el('small','',projects.find(p=>p.id===c.projectId)?.name||'Personal'));
+    const actions=el('div','row-actions');
+    actions.append(button(c.archived?'↶':'⋯',async()=>{if(c.archived){c.archived=false;persistChats();renderChats();return;}const action=await ask('Conversation actions','Enter rename, archive, or delete.','rename');if(action==='rename'){const name=await ask('Rename conversation','Choose a title.',c.title);if(name)c.title=name;}else if(action==='archive')c.archived=true;else if(action==='delete'){if(await ask('Delete conversation','Type DELETE to confirm.','')!=='DELETE')return;chats=chats.filter(x=>x.id!==c.id);if(chatId===c.id)chatId=null;}else return;persistChats();renderChats();renderMessages();},'Conversation actions'));
+    row.append(select,actions);list.append(row);
+  }
+}
+const welcome=$('welcome');
+function renderMessages(){
+  const c=activeChat();$('chatTitle').textContent=c?.title||'New conversation';
+  renderRouteSummary();renderUsageMeter();
+  const container=$('messages');container.replaceChildren();
+  if(!c||c.messages.length===0)container.append(welcome);
+  else{
+    for(const m of c.messages){
+      const type=m.role;
+      if(type==='assistant'&&!m.content&&!m.tool_calls)continue;
+      if(type==='tool'){
+        const box=el('details','message tool');box.append(el('summary','',m.toolName||'Tool result'),el('pre','',m.content||''));container.append(box);continue;
+      }
+      const box=el('article','message '+type);
+      const heading=el('div','message-header');heading.append(el('span','avatar',type==='user'?'U':type==='error'?'!':'◆'),document.createTextNode(type==='user'?'You':type==='error'?'Provider error':'AdaptAI'));
+      box.append(heading);
+      if(m.content)box.append(el('div','message-content',m.content));
+      if(m.tool_calls)for(const call of m.tool_calls){const detail=el('details','message tool');detail.append(el('summary','','Requested action: '+call.function.name.replaceAll('_',' ')),el('pre','',call.function.arguments));box.append(detail);}
+      if(type==='assistant'&&m.usage)box.append(usageLine(m));
+      container.append(box);
+    }
+  }
+  if(busy&&c?.id===busyChat)container.append(el('div','message tool','AdaptAI is working…'));
+  container.scrollTop=container.scrollHeight;
+}
+async function addProject(){const p=await api.projects.add();if(!p)return;projects=await api.projects.list();await switchProject(p.id);notify('Opened '+p.name);}
+async function switchProject(id,{keepChat=false}={}){
+  if(id&&!projects.some(p=>p.id===id))id=null;
+  if(id===projectId){renderHeader();renderProjects();return;}
+  projectId=id;treeCache.clear();expanded.clear();gitData=null;attachments=[];renderAttachments();$('fileSearch').value='';
+  if(!keepChat){chatId=null;draftRoute=null;if(activeProject()?.kind==='cloud')ensureCloudChat(activeProject());}
+  persistChats();renderHeader();renderProjects();renderChats();renderMessages();
+  renderEditor();renderTerminal();renderGit();
+  if(pane==='files')await refreshTree();if(pane==='git')await refreshGit(); 
+}
+async function selectChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;
+  chatId=id;await switchProject(c.projectId,{keepChat:true});attachments=[];renderAttachments();persistChats();renderChats();renderMessages();
+}
+function newChat(){if(activeProject()?.kind==='cloud'){safe(()=>openCloudLaunch(activeProject()));return;}chatId=null;draftRoute=null;attachments=[];renderAttachments();persistChats();renderChats();renderMessages();$('promptInput').focus();}
+function getOrCreateChat(prompt){
+  let c=activeChat();
+  if(!c&&activeProject()?.kind==='cloud'){ensureCloudChat(activeProject());c=activeChat();}
+  if(!c){c={id:uid(),projectId,title:prompt.trim().slice(0,65)||'New conversation',messages:[],routing:effectiveRoute(),updated:Date.now(),archived:false};chats.push(c);chatId=c.id;}
+  return c;
+}
+function renderAttachments(){const box=$('attachments');box.replaceChildren();for(const a of attachments){const tag=el('div','attach-pill',a.path+' ');tag.append(button('×',()=>{attachments=attachments.filter(v=>v!==a);renderAttachments();},'Remove attachment'));box.append(tag);}}
+function attachFile(){const doc=selectedDoc();if(!doc){notify('Open a file in the editor first.',true);return;}attachments=attachments.filter(a=>a.path!==doc.path);attachments.push({path:doc.path,text:doc.text.slice(0,40000)});renderAttachments();notify('File context added to the next message.');}
+let busyChat=null;
+function setBusy(value,id=null){busy=value;busyChat=id;$('sendBtn').disabled=value;$('agentToggle').disabled=value||!projectId;$('promptInput').disabled=value;$('modelLabel').disabled=value;renderMessages();}
+function usableMessage(m,route){
+  if(m.role==='error')return null;
+  if(m.role==='tool')return {role:'tool',tool_call_id:m.tool_call_id,content:m.content};
+  return {role:m.role,content:m.content||'',...(m.tool_calls?{tool_calls:m.tool_calls}:{}),...(isRouter()&&m.gateway===route.gateway&&m.requestedModel===route.model&&Array.isArray(m.reasoning_details)?{reasoning_details:m.reasoning_details}:{})};
+}
+async function sendPrompt(text){
+  if(busy||!text.trim())return;
+  const routing=effectiveRoute(),agent=$('agentToggle').checked&&!!projectId;
+  if(agent&&isRouter()){
+    const unsupported=[routing.model,...routing.fallbacks].filter(id=>modelInfo(id)?.tools===false);
+    if(unsupported.length)throw Error('Choose tool-capable models or disable Agent tools: '+unsupported.join(', '));
+  }
+  const prompt=text.trim(),c=getOrCreateChat(prompt),pid=c.projectId;
+  c.routing=routing;
+  const extra=attachments.map(a=>'\n\nAttached project file: '+a.path+'\n'+a.text).join('');
+  c.messages.push({role:'user',content:prompt+extra});c.updated=Date.now();
+  attachments=[];renderAttachments();$('promptInput').value='';showArchive=false;persistChats();renderChats();setBusy(true,c.id);
+  try{
+    for(let step=0;step<6;step++){
+      const messages=c.messages.map(m=>usableMessage(m,routing)).filter(Boolean);
+      const answer=await api.ai.complete({messages,project:pid&&projects.some(p=>p.id===pid)?pid:null,agent,route:routing});
+      answer.at=Date.now();c.messages.push(answer);c.updated=Date.now();persistChats();if(chatId===c.id)renderMessages();
+      if(!answer.tool_calls?.length)break;
+      if(!agent){for(const call of answer.tool_calls)c.messages.push({role:'tool',tool_call_id:call.id,toolName:'Action blocked',content:'Agent tools are disabled.'});break;}
+      for(const call of answer.tool_calls){
+        let result;
+        try{const args=JSON.parse(call.function.arguments);result=await api.ai.tool(pid,call.function.name,args);}
+        catch(e){result={error:errText(e)};}
+        const content=typeof result==='string'?result:JSON.stringify(result,null,2);
+        c.messages.push({role:'tool',tool_call_id:call.id,toolName:call.function.name.replaceAll('_',' '),content:(content||'No output').slice(0,60000)});
+        persistChats();if(chatId===c.id)renderMessages();
+        if(call.function.name==='write_file'&&(!result||!result.error)&&projectId===pid){treeCache.clear();if(pane==='files')await refreshTree();}
+      }
+      if(step===5)c.messages.push({role:'assistant',content:'Tool-step limit reached. Review the results and send another message to continue.'});
+    }
+  }catch(e){c.messages.push({role:'error',content:errText(e)});notify(errText(e),true);}
+  finally{c.updated=Date.now();persistChats();setBusy(false);renderChats();}
+}
+async function openSettings(){
+  if(busy)throw Error('Wait for the active request to finish before changing gateway settings.');
+  provider=await api.settings.get();$('providerUrl').value=provider.endpoint;$('providerModel').value=provider.model;$('providerKey').value='';$('clearKey').checked=false;
+  $('themeSelect').value=document.documentElement.dataset.theme||'dark';
+  $('keyStatus').textContent=(provider.hasKey?'Demo provider enabled. ':'No stored API key. ')+(provider.encrypted?'System encryption available.':'Secure storage unavailable: new keys stay in memory only.');
+  await openDialog($('settingsDialog'));
+}
+function isRouter(){
+  try{const u=new URL(provider.endpoint);return u.origin==='https://openrouter.ai'&&u.pathname.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')==='/api/v1';}catch{return false;}
+}
+function effectiveRoute(){
+  const candidate=activeChat()?.routing||draftRoute;
+  const route=candidate?.gateway===provider.endpoint?candidate:{model:provider.model||'openrouter/auto',fallbacks:[],provider:'',strict:false,gateway:provider.endpoint};
+  return {model:route.model,fallbacks:isRouter()?[...(route.fallbacks||[])]:[],provider:isRouter()?route.provider||'':'',strict:isRouter()&&!!route.strict,gateway:provider.endpoint};
+}
+function modelInfo(model){return catalog.find(m=>m.id===model);}
+function toolsText(value){return value===true?'Tool calling supported':value===false?'No tool calling':'Tool support unknown';}
+function costText(cost){if(cost==null||!Number.isFinite(cost))return 'Not reported';return cost===0?'$0.00':'$'+cost.toFixed(cost<0.01?6:4);}
+function tokenText(tokens){return tokens==null?'—':Number(tokens).toLocaleString();}
+function priceText(m){
+  if(m.free)return 'Free text rates';
+  if(m.prompt==null||m.completion==null)return 'Dynamic or unavailable pricing';
+  return '$'+(m.prompt*1000000).toLocaleString(undefined,{maximumFractionDigits:5})+' in / $'+(m.completion*1000000).toLocaleString(undefined,{maximumFractionDigits:5})+' out per 1M';
+}
+function renderRouteSummary(){
+  const route=effectiveRoute(),m=modelInfo(route.model);
+  $('modelLabel').textContent=(isRouter()?'OpenRouter · ':'')+(m?.name||route.model)+(route.fallbacks.length?' +'+route.fallbacks.length:'');
+  $('modelLabel').title=route.model+' · '+(route.provider||'Automatic provider')+' · '+toolsText(m?.tools)+(route.fallbacks.length?' · Fallbacks: '+route.fallbacks.join(', '):'');
+  $('providerState').textContent=isRouter()?(provider.hasKey?'OpenRouter · demo':'OpenRouter · add API key'):(provider.hasKey?'Demo provider':provider.endpoint?.includes('localhost')?'Local provider':'No API key configured');
+}
+function applyProvider(){renderRouteSummary();if(isRouter())loadCatalog(false);}
+async function loadCatalog(force=false){
+  if(catalogLoading)return;
+  catalogLoading=true;catalogError='';if(routeDraft)renderCatalog();
+  try{catalogState=await api.router.catalog(force);catalog=catalogState.data;}
+  catch(e){catalogError=errText(e);}
+  finally{catalogLoading=false;if(routeDraft)renderCatalog();renderRouteSummary();}
+}
+function updateCapability(){
+  if(!routeDraft)return;
+  const m=modelInfo(routeDraft.model);
+  const details=m?[toolsText(m.tools),m.context?tokenText(m.context)+' context tokens':'',priceText(m)].filter(Boolean).join(' · '):'Manual model ID · capability and price not verified';
+  $('routeCapability').textContent=isRouter()?details:'Manual model ID for your configured gateway';
+}
+function renderCatalog(){
+  if(!routeDraft)return;
+  $('refreshCatalog').disabled=catalogLoading;
+  const q=$('modelSearch').value.toLowerCase().trim(),free=$('freeModels').checked,tools=$('toolsModels').checked;
+  const matches=catalog.filter(m=>(!q||(m.name+' '+m.id+' '+m.author).toLowerCase().includes(q))&&(!free||m.free)&&(!tools||m.tools===true));
+  const ordered=matches.slice().sort((a,b)=>Number(b.id===routeDraft.model)-Number(a.id===routeDraft.model)||a.name.localeCompare(b.name));
+  $('catalogCount').textContent=matches.length.toLocaleString()+' matches'+(matches.length>250?' · first 250':'');
+  $('catalogList').replaceChildren();
+  for(const m of ordered.slice(0,250)){
+    const row=el('div','catalog-row'+(routeDraft.model===m.id?' selected':''));
+    const pick=button('',()=>choosePrimary(m.id),'Use '+m.id+' as primary model');pick.className='catalog-model';
+    pick.append(el('b','',m.name),el('span','',m.id+' · '+toolsText(m.tools)+(m.context?' · '+tokenText(m.context)+' context':'')),el('span','model-rate',priceText(m)));
+    const add=button('+ Fallback',()=>addFallback(m.id),'Add to ordered fallback list');add.className='catalog-add';add.disabled=routeDraft.fallbacks.includes(m.id)||routeDraft.model===m.id||routeDraft.fallbacks.length>=3;
+    row.append(pick,add);$('catalogList').append(row);
+  }
+  if(!matches.length)$('catalogList').append(el('div','empty-small',catalogLoading?'Discovering models…':catalogError?'Catalog unavailable. Enter a model ID manually.':'No matching models.'));
+  $('catalogStatus').textContent=catalogLoading?'Discovering models…':catalogError?catalogError:catalogState?.stale?'Cached catalog — refresh failed. Prices may have changed.':catalogState?'Sample catalog · '+new Date(catalogState.fetchedAt).toLocaleTimeString():'Model discovery pending';
+  updateCapability();
+}
+function renderFallbacks(){
+  const box=$('fallbackList');box.replaceChildren();
+  if(!routeDraft.fallbacks.length)box.append(el('span','model-caption','No backup models selected.'));
+  for(const [index,model] of routeDraft.fallbacks.entries()){
+    const row=el('div','fallback-item');
+    const text=el('span','',(index+1)+'. '+(modelInfo(model)?.name||model));text.title=model+' · '+toolsText(modelInfo(model)?.tools);
+    const up=button('↑',()=>{[routeDraft.fallbacks[index-1],routeDraft.fallbacks[index]]=[model,routeDraft.fallbacks[index-1]];renderFallbacks();},'Move earlier');up.disabled=index===0;
+    const down=button('↓',()=>{[routeDraft.fallbacks[index+1],routeDraft.fallbacks[index]]=[model,routeDraft.fallbacks[index+1]];renderFallbacks();},'Move later');down.disabled=index===routeDraft.fallbacks.length-1;
+    row.append(text,up,down,button('×',()=>{routeDraft.fallbacks.splice(index,1);renderFallbacks();renderCatalog();},'Remove fallback'));box.append(row);
+  }
+}
+function addFallback(value){
+  const model=String(value||'').trim();
+  if(!model||/\s/.test(model)||model.length>200)throw Error('Enter a valid model identifier.');
+  if(model===routeDraft.model||routeDraft.fallbacks.includes(model))return;
+  if(routeDraft.fallbacks.length>=3)throw Error('Maximum three fallback models.');
+  routeDraft.fallbacks.push(model);$('fallbackInput').value='';renderFallbacks();renderCatalog();
+}
+function choosePrimary(model){
+  if(!routeDraft)return;
+  if(routeDraft.model!==model){routeDraft.model=model;routeDraft.provider='';routeDraft.strict=false;}
+  routeDraft.fallbacks=routeDraft.fallbacks.filter(x=>x!==model);
+  $('routeModel').value=model;renderFallbacks();renderCatalog();loadEndpoints();
+}
+async function loadEndpoints(){
+  if(!routeDraft||!isRouter())return;
+  const request=++endpointRequest,model=routeDraft.model,select=$('routeProvider'),preferred=routeDraft.provider;
+  select.replaceChildren(el('option','','Automatic routing'));select.firstChild.value='';
+  if(preferred){const o=el('option','',preferred);o.value=preferred;select.append(o);select.value=preferred;}
+  $('strictProvider').checked=routeDraft.strict;$('strictProvider').disabled=!preferred;
+  if(!model||model==='openrouter/auto'||model.startsWith('~')){$('endpointsStatus').textContent='Automatic model routing determines the upstream provider.';return;}
+  $('endpointsStatus').textContent='Discovering upstream endpoints…';
+  try{
+    const result=await api.router.endpoints(model,false);
+    if(!routeDraft||request!==endpointRequest||model!==routeDraft.model)return;
+    select.replaceChildren(el('option','','Automatic routing'));select.firstChild.value='';
+    for(const endpoint of result.data){
+      const option=el('option','',endpoint.name+' · '+endpoint.tag+(endpoint.tools===true?' · tools':endpoint.tools===false?' · no tools':''));
+      option.value=endpoint.tag;select.append(option);
+    }
+    if(preferred&&!result.data.some(e=>e.tag===preferred)){const option=el('option','',preferred+' · not in current catalog');option.value=preferred;select.append(option);}
+    select.value=preferred;
+    $('endpointsStatus').textContent=result.data.length+' available endpoint'+(result.data.length===1?'':'s')+(result.stale?' · cached':'')+'. Restricting a provider also restricts fallbacks.';
+  }catch(e){if(routeDraft&&request===endpointRequest)$('endpointsStatus').textContent='Endpoint discovery unavailable. Automatic provider routing is still available.';}
+}
+async function openRouting(){
+  if(busy)throw Error('Wait for the active request to finish.');
+  routeDraft=effectiveRoute();
+  $('routeGateway').textContent=isRouter()?'OpenRouter · '+(provider.hasKey?'API key configured':'API key required'):(provider.endpoint||'Custom gateway');
+  $('routerCatalog').classList.toggle('hidden',!isRouter());
+  $('routeModel').value=routeDraft.model;$('modelSearch').value='';$('freeModels').checked=false;$('toolsModels').checked=false;$('fallbackInput').value='';
+  updateCapability();renderFallbacks();renderCatalog();
+  await openDialog($('routeDialog'));
+  if(isRouter()){loadCatalog(false);loadEndpoints();}
+}
+const usageRecords=chatList=>chatList.flatMap(c=>c.messages.filter(m=>m.role==='assistant'&&m.usage).map(m=>({...m.usage,at:m.at,requested:m.requestedModel,gateway:m.gateway,chat:c.title})));
+function summarize(records){
+  const totals={tokens:0,prompt:0,completion:0,cost:0,knownTokens:0,knownPrompt:0,knownCompletion:0,knownCost:0,requests:records.length};
+  for(const u of records){if(u.total!=null){totals.tokens+=u.total;totals.knownTokens++;}if(u.prompt!=null){totals.prompt+=u.prompt;totals.knownPrompt++;}if(u.completion!=null){totals.completion+=u.completion;totals.knownCompletion++;}if(u.cost!=null){totals.cost+=u.cost;totals.knownCost++;}}
+  return totals;
+}
+function renderUsageMeter(){
+  const c=activeChat(),t=summarize(usageRecords(c?[c]:[]));
+  $('usageMeter').textContent=t.requests?(t.knownTokens?tokenText(t.tokens)+' tokens':'Usage')+' · '+(t.knownCost?costText(t.cost):'Cost n/a'):'Usage';
+  $('usageMeter').title='View token and Simulated cost totals';
+}
+function usageLine(message){
+  const u=message.usage,box=el('div','message-metadata');
+  box.append(el('strong','',u.model||message.requestedModel||'Model unknown'));
+  if(u.provider)box.append(el('span','',u.provider));
+  if(message.requestedModel&&u.model&&message.requestedModel!==u.model)box.append(el('span','','Requested '+message.requestedModel));
+  box.append(el('span','',u.total===null?'Tokens not reported':tokenText(u.total)+' tokens'),el('span','',u.cost===null?'Cost not reported':costText(u.cost)));
+  return box;
+}
+async function openUsage(){
+  const c=activeChat(),records=usageRecords(c?[c]:[]),all=usageRecords(chats);
+  const summary=$('usageSummary');summary.replaceChildren();
+  for(const [label,items] of [['This conversation',records],['All saved conversations',all]]){
+    const t=summarize(items),card=el('article','');
+    card.append(el('h3','',label),el('div','usage-value',t.knownCost?costText(t.cost):'—'),el('small','','API-reported cost · '+t.knownCost+' / '+t.requests+' recorded requests'),el('small','',t.knownTokens?tokenText(t.tokens)+' tokens · '+tokenText(t.knownPrompt?t.prompt:null)+' input / '+tokenText(t.knownCompletion?t.completion:null)+' output':'No reported token usage'),el('small','',t.knownTokens+' / '+t.requests+' requests report tokens'));
+    summary.append(card);
+  }
+  const list=$('usageHistory');list.replaceChildren();$('usageCount').textContent=records.length+' requests';
+  for(const u of records.slice().reverse()){
+    const row=el('div','usage-row'),left=el('div',''),right=el('div','usage-cost');
+    left.append(el('b','',u.model||u.requested||'Unknown model'),el('small','',(u.provider||'Provider not reported')+(u.at?' · '+new Date(u.at).toLocaleString():'')),el('small','','Requested: '+(u.requested||'Unknown')+' · '+tokenText(u.prompt)+' input / '+tokenText(u.completion)+' output'));
+    right.append(el('span','',costText(u.cost)),el('small','',tokenText(u.total)+' tokens'));row.append(left,right);list.append(row);
+  }
+  if(!records.length)list.append(el('div','empty-small','Send an AI message to collect usage.'));
+  await openDialog($('usageDialog'));
+}
+
+async function openDialog(d){modal=true;await api.browser.show(null,{});d.showModal();}
+function closeDialog(d){if(d.open)d.close();}
+async function ask(title,description,value){
+  const d=$('inputDialog');$('inputTitle').textContent=title;$('inputDescription').textContent=description;$('inputValue').value=value||'';
+  await openDialog(d);$('inputValue').focus();$('inputValue').select();
+  return new Promise(resolve=>{
+    let result=null;
+    const submit=e=>{e.preventDefault();result=$('inputValue').value.trim();d.close();};
+    const closed=()=>{$('inputForm').removeEventListener('submit',submit);resolve(result);};
+    $('inputForm').addEventListener('submit',submit);d.addEventListener('close',closed,{once:true});
+  });
+}
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{modal=false;syncBrowser();});
+for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>closeDialog($(b.dataset.close)));
+function paneVisible(){return !$('layout').classList.contains('dock-hidden');}
+function syncBrowser(){
+  const tab=activeTab();
+  if(pane!=='browser'||!paneVisible()||modal||!tab?.ready){api.browser.show(null,{}).catch(()=>{});return;}
+  const rect=$('browserHost').getBoundingClientRect();
+  if(rect.width>0&&rect.height>0)api.browser.show(tab.id,{x:rect.x,y:rect.y,width:rect.width,height:rect.height}).catch(e=>notify(errText(e),true));
+}
+async function setPane(next){
+  pane=next;
+  $('layout').classList.remove('dock-hidden');
+  for(const b of document.querySelectorAll('[data-pane]'))b.classList.toggle('active',b.dataset.pane===pane);
+  for(const name of ['browser','files','terminal','git'])$(name+'Pane').classList.toggle('hidden',name!==pane);
+  requestAnimationFrame(syncBrowser);
+  if(pane==='files')await refreshTree();
+  if(pane==='git')await refreshGit();
+  if(pane==='terminal')renderTerminal();
+}
+function renderBrowser(){
+  const root=$('browserTabs');root.replaceChildren();
+  for(const t of browserTabs){
+    const row=el('div','browser-tab'+(t.id===activeBrowser?' active':''));
+    row.append(button((t.loading?'◌ ':t.ready?'◉ ':'＋ ')+(t.label||'New tab'),()=>{activeBrowser=t.id;renderBrowser();syncBrowser();},t.url||'New tab'),
+      button('×',()=>closeBrowserTab(t.id),'Close tab'));root.append(row);
+  }
+  const t=activeTab();if(document.activeElement!==$('address'))$('address').value=t?.url==='about:blank'?'':t?.url||'';
+  $('browserHome').classList.toggle('hidden',!!t?.ready);
+  $('backBtn').disabled=!t?.back;$('forwardBtn').disabled=!t?.forward;$('reloadBtn').disabled=!t?.ready;$('externalBtn').disabled=!t?.ready;
+  $('reloadBtn').textContent=t?.loading?'×':'⟳';$('reloadBtn').title=t?.loading?'Stop loading':'Reload';
+  $('browserStatus').textContent=t?.error|| (t?.loading?'Loading…':t?.url||'Browser ready');
+}
+async function addBrowserTab(url=''){
+  const t={id:uid(),label:'New tab',url:'',ready:false};browserTabs.push(t);activeBrowser=t.id;
+  await setPane('browser');renderBrowser();syncBrowser();if(url)await navigate(url);else $('address').focus();
+}
+async function closeBrowserTab(id){
+  await api.browser.close(id);browserTabs=browserTabs.filter(t=>t.id!==id);
+  if(!browserTabs.length)browserTabs.push({id:uid(),label:'New tab',url:'',ready:false});
+  if(activeBrowser===id)activeBrowser=browserTabs.at(-1).id;renderBrowser();syncBrowser();
+}
+async function navigate(value){
+  if(!value.trim())return;
+  const t=activeTab();if(!t)return;
+  t.error='';const url=await api.browser.open(t.id,value);t.ready=true;t.url=url;t.label=url==='about:blank'?'Blank page':new URL(url).hostname;t.loading=true;
+  $('address').blur();renderBrowser();syncBrowser();
+}
+api.on('browser:update',data=>{const t=browserTabs.find(t=>t.id===data.id);if(!t)return;t.url=data.url||t.url;t.label=data.title||t.label;t.loading=data.loading;t.back=data.back;t.forward=data.forward;if(data.error)t.error=data.error;else if(data.loading)t.error='';if(t.id===activeBrowser){renderBrowser();syncBrowser();}else renderBrowser();});
+api.on('browser:popup',url=>safe(()=>addBrowserTab(url)));
+api.on('notice',text=>notify(text));
+new ResizeObserver(()=>requestAnimationFrame(syncBrowser)).observe($('browserHost'));
+window.addEventListener('resize',()=>requestAnimationFrame(syncBrowser));
+async function getEntries(relative){if(!treeCache.has(relative))treeCache.set(relative,await api.files.list(projectId,relative));return treeCache.get(relative);}
+async function refreshTree(){if(!projectId){$('fileTree').replaceChildren(el('div','empty-small','Open a project to browse files.'));return;}const pid=projectId;treeCache.clear();try{await getEntries('');if(pid===projectId)await renderTree();}catch(e){$('fileTree').replaceChildren(el('div','empty-small',errText(e)));}}
+async function renderTree(){
+  const container=$('fileTree'),pid=projectId;const q=$('fileSearch').value.trim();const token=++searchToken;
+  if(!pid){container.replaceChildren(el('div','empty-small','Open a project to browse files.'));return;}
+  const fragment=document.createDocumentFragment();
+  const row=(item,depth=0)=>{
+    const isDir=item.kind==='directory';const b=button('',async()=>{if(isDir){$('fileSearch').value='';if(expanded.has(item.path))expanded.delete(item.path);else {expanded.add(item.path);await getEntries(item.path);}await renderTree();}else await openFile(item.path);},item.path);
+    b.className='file-entry'+(editorSet().active===item.path?' active':'');b.append(document.createTextNode('\u00a0\u00a0'.repeat(depth)),el('span','',isDir?(expanded.has(item.path)?'⌄':'›'):'·'),document.createTextNode(q?item.path:item.name));fragment.append(b);
+  };
+  if(q){for(const item of await api.files.find(pid,q))row(item);}
+  else{
+    async function walk(relative,depth){for(const item of await getEntries(relative)){row(item,depth);if(item.kind==='directory'&&expanded.has(item.path))await walk(item.path,depth+1);}}
+    await walk('',0);
+  }
+  if(token!==searchToken||pid!==projectId)return;
+  if(!fragment.childNodes.length)fragment.append(el('div','empty-small',q?'No matching files.':'Folder is empty.'));
+  container.replaceChildren(fragment);
+}
+async function openFile(file){
+  if(!projectId)return;const pid=projectId,set=editorSet();
+  if(!set.docs.has(file)){const text=await api.files.read(pid,file);set.docs.set(file,{path:file,text,saved:text});}
+  if(projectId!==pid)return;set.active=file;renderEditor();await renderTree();
+}
+function renderEditor(){
+  const set=editorSet(),container=$('editorTabs');container.replaceChildren();
+  for(const d of set.docs.values()){
+    const row=el('div','editor-tab'+(set.active===d.path?' active':''));
+    row.append(button((d.text!==d.saved?'● ':'')+d.path.split('/').at(-1),()=>{set.active=d.path;renderEditor();safe(renderTree);},d.path),button('×',async()=>{if(d.text!==d.saved&&await ask('Discard unsaved edits?','Type DISCARD to close without saving.','')!=='DISCARD')return;set.docs.delete(d.path);if(set.active===d.path)set.active=[...set.docs.keys()].at(-1)||null;renderEditor();await renderTree();},'Close file'));container.append(row);
+  }
+  const d=selectedDoc();$('editorPath').textContent=d?.path||'No file selected';$('editorEmpty').classList.toggle('hidden',!!d);$('editorText').classList.toggle('hidden',!d);$('saveFile').disabled=!d||d.text===d.saved;
+  if(d&&$('editorText').value!==d.text)$('editorText').value=d.text;
+  $('editorStatus').textContent=d?(d.text!==d.saved?'Unsaved changes':'Saved · '+d.text.split('\n').length+' lines'):'Text editor';
+}
+async function saveFile(){const d=selectedDoc();if(!d)return;const pid=projectId;const text=d.text;await api.files.write(pid,d.path,text,d.saved);d.saved=text;renderEditor();notify('Saved '+d.path);}
+function renderTerminal(){
+  const t=currentTerm();$('terminalOutput').textContent=t?.text||'AdaptAI local terminal\nOpen a project to run commands in its directory.\n';$('terminalOutput').scrollTop=$('terminalOutput').scrollHeight;
+  $('termCommand').disabled=!t||!!t.id;$('runCommand').disabled=!t||!!t.id;$('stopTerm').disabled=!t?.id;$('termInputForm').classList.toggle('hidden',!t?.id);
+  $('termStatus').textContent=t?.id?'Command running · stdin available':'One command at a time · command history with ↑ / ↓';
+}
+function appendTerminal(t,text){t.text=(t.text+text).slice(-200000);if(t===currentTerm()){const output=$('terminalOutput');output.textContent=t.text;output.scrollTop=output.scrollHeight;}}
+async function runTerminal(command){
+  const t=currentTerm();if(!t||t.id||!command.trim())return;
+  const pid=projectId,id=uid();t.id=id;t.history.push(command);historyIndex=t.history.length;$('termCommand').value='';appendTerminal(t,'\n$ '+command+'\n');renderTerminal();
+  try{await api.terminal.run(pid,id,command);}catch(e){t.id=null;appendTerminal(t,errText(e)+'\n');renderTerminal();}
+}
+api.on('terminal:data',({id,text})=>{for(const t of terminals.values())if(t.id===id){appendTerminal(t,text);break;}});
+api.on('terminal:exit',({id,code})=>{for(const t of terminals.values())if(t.id===id){t.id=null;appendTerminal(t,'\n[Process exited '+(code??'after interruption')+']\n');if(t===currentTerm())renderTerminal();break;}});
+function renderGit(){
+  const d=gitData;
+  $('gitBranch').textContent=d?.status?.split('\n')[0]||'No Git repository loaded';
+  $('gitStatus').textContent=d?.status||'Open a local Git repository.';
+  $('gitDiff').textContent=d?((d.staged?'STAGED CHANGES\n'+d.staged+'\n\n':'')+(d.diff||'No unstaged tracked changes.')):'No diff loaded.';
+  const select=$('branchSelect');select.replaceChildren(el('option','','Switch branch…'));select.firstChild.value='';
+  for(const b of d?.branches||[]){const o=el('option','',b);o.value=b;select.append(o);}
+  for(const id of ['newBranch','branchSelect','stageAll','unstageAll','reviewDiff'])$(id).disabled=!d;
+  $('initGit').disabled=!projectId;
+}
+async function refreshGit(){
+  if(!projectId){gitData=null;renderGit();return;}
+  const pid=projectId;
+  try{const data=await api.git.status(pid);if(projectId===pid){gitData=data;renderGit();}}
+  catch(e){if(projectId===pid){gitData=null;renderGit();$('gitStatus').textContent=errText(e)+'\nInitialize if this is a new repository.';}}
+}
+async function gitAction(action,arg){if(!projectId)throw Error('Open a project first.');const result=await api.git.action(projectId,action,arg);notify(result||'Git action completed.');await refreshGit();if(action==='switch'||action==='branch'){treeCache.clear();if(pane==='files')await refreshTree();}}
+function ensureCloudChat(p){
+  let c=chats.find(x=>x.id===p.conversationId);
+  if(!c){c={id:p.conversationId,projectId:p.id,title:p.repo||p.name,messages:[],routing:effectiveRoute(),updated:Date.now(),archived:false};chats.push(c);}
+  chatId=c.id;c.archived=false;persistChats();
+}
+function renderCloudControls(){
+  const p=activeProject(),cloud=p?.kind==='cloud';
+  $('cloudControls').classList.toggle('hidden',!cloud);if(!cloud)return;
+  const state=p.environment?.state||'unknown';
+  $('cloudState').textContent='☁ Cloud Linux · '+state;$('cloudState').dataset.state=state;
+  $('cloudBranch').textContent=p.environment?.branch||'Conversation '+p.conversationId;$('cloudBranch').title=p.environment?.error||p.environment?.sandboxId||'';
+  $('cloudResume').disabled=cloudBusy||!['paused','unknown'].includes(state);
+  $('cloudPause').disabled=cloudBusy||state!=='running';
+  $('cloudTerminate').disabled=cloudBusy||state==='terminated';
+  $('cloudRefresh').disabled=cloudBusy;
+}
+async function updateCloud(action,quiet=false){
+  const p=activeProject();if(p?.kind!=='cloud'||cloudBusy)return;
+  cloudBusy=true;renderCloudControls();
+  try{
+    p.environment=await api.cloud.action(p.id,action);
+    if(!quiet)notify('Environment '+p.environment.state+(p.environment.error?': '+p.environment.error:''),['error','unknown'].includes(p.environment.state));
+    if(p.environment.state==='running'&&action==='resume'&&projectId===p.id){treeCache.clear();if(pane==='files')await refreshTree();if(pane==='git')await refreshGit();}
+  }catch(e){if(!quiet)throw e;}
+  finally{cloudBusy=false;renderCloudControls();}
+}
+async function openCloudConfig(){
+  cloudConfig=await api.cloud.config();
+  $('cloudEndpoint').value=cloudConfig.endpoint||'http://localhost:8787';
+  $('cloudToken').value='';$('cloudClearKey').checked=false;
+  $('cloudConfigStatus').textContent=(cloudConfig.hasKey?'Demo gateway enabled. ':'Access token required. ')+(cloudConfig.encrypted?'System encryption available.':'Token stays in process memory if encryption is unavailable.');
+  await openDialog($('cloudConfigDialog'));
+}
+async function openCloudLaunch(p=null){
+  if(busy||cloudBusy)throw Error('Wait for the active operation to finish.');
+  cloudConfig=await api.cloud.config();
+  $('cloudRepo').value=p?.repo||'';$('cloudBase').value=p?.base||'';$('cloudConsent').checked=false;
+  $('cloudLaunchStatus').textContent=cloudConfig.hasKey?'Ready to simulate an isolated conversation.':'Configure the control plane before provisioning.';
+  $('cloudProvision').disabled=!cloudConfig.hasKey;
+  await openDialog($('cloudLaunchDialog'));
+}
+async function switchDialog(from,to){
+  const d=$(from);const closed=new Promise(resolve=>d.addEventListener('close',resolve,{once:true}));closeDialog(d);await closed;await to();
+}
+async function provisionCloud(){
+  if(cloudBusy||!$('cloudConsent').checked)return;
+  const repo=$('cloudRepo').value.trim(),base=$('cloudBase').value.trim(),conversationId=uid();
+  if(!repo)throw Error('Enter a repository.');
+  cloudBusy=true;$('cloudProvision').disabled=true;$('cloudLaunchStatus').textContent='Provisioning Linux and checking out the dedicated branch…';
+  try{
+    const p=await api.cloud.create({conversationId,repo,base});
+    projects=await api.projects.list();closeDialog($('cloudLaunchDialog'));await switchProject(p.id);
+    ensureCloudChat(projects.find(x=>x.id===p.id)||p);renderAllCloud();
+    notify('Environment '+(p.environment?.state||'unknown')+(p.environment?.error?': '+p.environment.error:''),p.environment?.state!=='running');
+  }finally{cloudBusy=false;$('cloudProvision').disabled=false;renderCloudControls();}
+}
+function renderAllCloud(){renderHeader();renderProjects();renderChats();renderMessages();}
+async function openCloudAudit(){
+  const p=activeProject();if(p?.kind!=='cloud')return;
+  const list=$('cloudAuditList');list.replaceChildren();
+  for(const event of (p.environment?.audit||[]).slice().reverse()){
+    const row=el('div','usage-row'),left=el('div','');
+    left.append(el('b','',event.event),el('small','',event.detail||''));row.append(left,el('span','model-caption',new Date(event.at).toLocaleString()));list.append(row);
+  }
+  if(!list.childNodes.length)list.append(el('div','empty-small','No recorded lifecycle events.'));
+  await openDialog($('cloudAuditDialog'));
+}
+setInterval(()=>{if(activeProject()?.kind==='cloud'&&!cloudPolling&&!cloudBusy){cloudPolling=true;updateCloud('status',true).finally(()=>cloudPolling=false);}},30000);
+
+function bind(id,fn){$(id).addEventListener('click',()=>safe(fn));}
+function submit(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();safe(fn);});}
+bind('cloudLaunchBtn',()=>openCloudLaunch());
+bind('cloudSettings',()=>switchDialog('settingsDialog',openCloudConfig));
+bind('cloudLaunchSettings',()=>switchDialog('cloudLaunchDialog',openCloudConfig));
+for(const [id,action] of [['cloudRefresh','status'],['cloudResume','resume'],['cloudPause','pause'],['cloudTerminate','terminate']])bind(id,()=>updateCloud(action));
+bind('cloudAudit',openCloudAudit);
+submit('cloudConfigForm',async()=>{
+  cloudConfig=await api.cloud.configure({endpoint:$('cloudEndpoint').value,token:$('cloudToken').value,clearKey:$('cloudClearKey').checked});
+  $('cloudToken').value='';
+  try{const info=await api.cloud.health();$('cloudConfigStatus').textContent='Connected · '+info.provider+' · '+info.maxActive+' active environments · '+info.idleMinutes+' minute idle pause'+(info.networkEnabled?' · network enabled':' · network disabled');notify('Cloud control plane connected.');}
+  catch(e){$('cloudConfigStatus').textContent='Saved, but connection check failed: '+errText(e);notify('Cloud connection not verified.',true);}
+});
+submit('cloudLaunchForm',provisionCloud);
+
+for(const id of ['addProject','openProjectTop'])bind(id,addProject);
+for(const id of ['settingsBtn','footerSettings'])bind(id,openSettings);
+bind('modelLabel',openRouting);bind('usageMeter',openUsage);
+bind('openRouterPreset',()=>{$('providerUrl').value='https://openrouter.ai/api/v1';$('providerModel').value='openrouter/auto';});
+bind('customPreset',()=>{$('providerUrl').value='https://api.openai.com/v1';$('providerModel').value='gpt-4.1-mini';});
+bind('openRouterKeys',async()=>{closeDialog($('settingsDialog'));await addBrowserTab('https://openrouter.ai/keys');});
+bind('routeSettings',async()=>{const d=$('routeDialog');const closed=new Promise(resolve=>d.addEventListener('close',resolve,{once:true}));closeDialog(d);await closed;await openSettings();});
+bind('refreshCatalog',()=>loadCatalog(true));
+for(const id of ['modelSearch','freeModels','toolsModels'])$(id).addEventListener('input',renderCatalog);
+$('routeModel').addEventListener('change',()=>{if(routeDraft)choosePrimary($('routeModel').value.trim());});
+$('routeProvider').addEventListener('change',()=>{if(routeDraft){routeDraft.provider=$('routeProvider').value;routeDraft.strict=false;$('strictProvider').checked=false;$('strictProvider').disabled=!routeDraft.provider;}});
+$('strictProvider').addEventListener('change',()=>{if(routeDraft)routeDraft.strict=$('strictProvider').checked;});
+bind('addFallback',()=>addFallback($('fallbackInput').value));
+$('fallbackInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();safe(()=>addFallback($('fallbackInput').value));}});
+submit('routeForm',()=>{
+  if(!routeDraft)return;
+  const model=$('routeModel').value.trim();
+  if(!model||model.length>200||/\s/.test(model))throw Error('Enter a valid model identifier.');
+  if(model!==routeDraft.model){routeDraft.model=model;routeDraft.provider='';routeDraft.strict=false;}
+  routeDraft.fallbacks=routeDraft.fallbacks.filter(x=>x!==model);
+  const next={...routeDraft,gateway:provider.endpoint,fallbacks:[...routeDraft.fallbacks]};
+  if(activeChat()){activeChat().routing=next;persistChats();}else draftRoute=next;
+  closeDialog($('routeDialog'));renderRouteSummary();notify('Conversation routing updated.');
+});
+$('routeDialog').addEventListener('close',()=>{routeDraft=null;endpointRequest++;});
+
+
+bind('newChat',newChat);
+bind('renameChat',async()=>{const c=activeChat();if(!c)return;const title=await ask('Rename conversation','Enter a new title.',c.title);if(title){c.title=title;persistChats();renderChats();renderMessages();}});
+bind('archiveToggle',()=>{showArchive=!showArchive;renderChats();});
+$('chatSearch').addEventListener('input',renderChats);
+bind('toggleDock',()=>{$('layout').classList.toggle('dock-hidden');requestAnimationFrame(syncBrowser);});
+for(const b of document.querySelectorAll('[data-pane]'))b.addEventListener('click',()=>safe(()=>setPane(b.dataset.pane)));
+for(const b of document.querySelectorAll('[data-prompt]'))b.addEventListener('click',()=>{$('promptInput').value=b.dataset.prompt;$('promptInput').focus();});
+for(const b of document.querySelectorAll('[data-url]'))b.addEventListener('click',()=>safe(()=>navigate(b.dataset.url)));
+bind('attachFile',attachFile);
+submit('composer',()=>sendPrompt($('promptInput').value));
+$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();safe(()=>sendPrompt($('promptInput').value));}});
+submit('settingsForm',async()=>{const previous=provider.endpoint;provider=await api.settings.save({endpoint:$('providerUrl').value,model:$('providerModel').value,key:$('providerKey').value,clearKey:$('clearKey').checked});if(previous!==provider.endpoint)draftRoute=null;const theme=$('themeSelect').value;document.documentElement.dataset.theme=theme;setStored('adaptai.theme',theme);applyProvider();$('providerKey').value='';closeDialog($('settingsDialog'));notify('Preferences saved.');});
+bind('addTab',()=>addBrowserTab());
+submit('addressForm',()=>navigate($('address').value));
+submit('homeSearch',()=>navigate($('homeAddress').value));
+for(const [id,action] of [['backBtn','back'],['forwardBtn','forward'],['externalBtn','external']])bind(id,()=>api.browser.action(activeBrowser,action));
+bind('reloadBtn',()=>api.browser.action(activeBrowser,activeTab()?.loading?'stop':'reload'));
+bind('refreshFiles',refreshTree);
+let searchTimer;$('fileSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>safe(renderTree),200);});
+bind('newFile',async()=>{if(!projectId)throw Error('Open a project first.');const name=await ask('Create file','Enter its path relative to the project folder.','untitled.txt');if(name){await api.files.create(projectId,name);await refreshTree();await openFile(name);notify('Created '+name);}});
+bind('newFolder',async()=>{if(!projectId)throw Error('Open a project first.');const name=await ask('Create folder','Enter a folder path relative to the project.','');if(name){await api.files.mkdir(projectId,name);await refreshTree();notify('Created '+name);}});
+$('editorText').addEventListener('input',()=>{const doc=selectedDoc();if(doc){doc.text=$('editorText').value;renderEditor();}});
+$('editorText').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const x=$('editorText');x.setRangeText('  ',x.selectionStart,x.selectionEnd,'end');x.dispatchEvent(new Event('input'));}});
+bind('saveFile',saveFile);
+submit('termForm',()=>runTerminal($('termCommand').value));
+bind('stopTerm',()=>api.terminal.stop(currentTerm()?.id));
+bind('clearTerm',()=>{const t=currentTerm();if(t)t.text='';renderTerminal();});
+submit('termInputForm',async()=>{const t=currentTerm();if(t?.id){await api.terminal.input(t.id,$('termInput').value+'\n');$('termInput').value='';}});
+$('termCommand').addEventListener('keydown',e=>{const t=currentTerm();if(!t)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.max(0,Math.min(t.history.length,historyIndex+(e.key==='ArrowUp'?-1:1)));$('termCommand').value=t.history[historyIndex]||'';}});
+bind('refreshGit',refreshGit);bind('initGit',()=>gitAction('init'));bind('stageAll',()=>gitAction('stage'));bind('unstageAll',()=>gitAction('unstage'));
+bind('newBranch',async()=>{const name=await ask('Create branch','Create and switch to a new Git branch.','feature/');if(name)await gitAction('branch',name);});
+$('branchSelect').addEventListener('change',()=>safe(async()=>{const name=$('branchSelect').value;if(name)await gitAction('switch',name);}));
+submit('commitForm',async()=>{const message=$('commitMessage').value.trim();if(!message)throw Error('Enter a commit message.');await gitAction('commit',message);$('commitMessage').value='';});
+bind('reviewDiff',()=>{if(!gitData)throw Error('Load a repository first.');const diff=(gitData.staged+'\n'+gitData.diff).trim();if(!diff){notify('No tracked changes to review.');return;}attachments=attachments.filter(a=>a.path!=='Git diff');attachments.push({path:'Git diff',text:diff.slice(0,50000)});renderAttachments();$('promptInput').value='Review these changes for bugs, security risks, and maintainability issues.';$('promptInput').focus();});
+api.on('shortcut',action=>safe(()=>action==='new-chat'?newChat():addProject()));
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();safe(saveFile);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='l'&&pane==='browser'&&paneVisible()){e.preventDefault();$('address').focus();$('address').select();}});
+window.addEventListener('beforeunload',e=>{
+  if([...editorSets.values()].some(set=>[...set.docs.values()].some(d=>d.text!==d.saved))){e.preventDefault();e.returnValue='';}
+});
+async function init(){
+  document.documentElement.dataset.theme=getStored('adaptai.theme','dark');
+  projects=await api.projects.list();
+  if(!projects.some(p=>p.id===projectId))projectId=null;
+  if(!chats.some(c=>c.id===chatId))chatId=null;
+  if(chatId){const c=activeChat();projectId=projects.some(p=>p.id===c.projectId)?c.projectId:null;}
+  if(activeProject()?.kind==='cloud'&&!activeChat())ensureCloudChat(activeProject());
+  provider=await api.settings.get();applyProvider();renderHeader();renderProjects();renderChats();renderMessages();renderAttachments();renderBrowser();renderEditor();renderTerminal();renderGit();
+  $('clock').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});notify('Browser preview ready — simulated services');
+}
+safe(init);
+</script>
+</body>
+</html>
