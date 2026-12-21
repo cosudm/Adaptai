@@ -66,3 +66,17 @@ Confirm the actual repository owner/name and access. The reference in the suppli
 6. Preserve work before destroying or retention expiry. Confirm no active sandbox remains in provider console.
 
 No live FreedomDRIVE checkout, paid sandbox provisioning or authenticated cloud acceptance test has been performed in the development environment. Run the included mock orchestration tests and this end-to-end acceptance sequence with your authorized environment.
+
+## Hosted browser edition (live cloud)
+
+The public static preview cannot provision a sandbox on its own. The control plane now serves the browser UI at its root URL, so browser commands are routed to the same authenticated backend as the desktop. Build the browser-enabled image from the repository root:
+
+```sh
+docker build -f cloud/Dockerfile.web -t adaptai-web .
+```
+
+Deploy one replica with the environment variables described above, durable storage at /app/data, and HTTPS/rate limiting at the reverse proxy. Restrict access to the gateway; the static root contains no credentials but the API bearer token controls the entire single-tenant workspace. Choose an approved GitHub repository and configure E2B spend limits before authorizing any provisioning. The E2B and optional GitHub credentials stay server-side. Do not embed them in source code or the container image.
+
+Open that dedicated HTTPS URL, select **Cloud session → Configure gateway**, enter the same gateway URL and the **ADAPTAI_CONTROL_TOKEN**, and save. A successful authenticated health check is required before provisioning. In the public CDN preview, use **Open hosted workspace** to navigate to your gateway rather than entering the token there. The browser client deliberately restricts cloud credentials to its own origin and retains them only in memory. After a reload, reconnect to manage any existing sessions. Sessions may persist or incur charges after closing the browser; use Pause/Destroy and confirm in the E2B console.
+
+The hosted UI routes cloud provisioning, file operations, shell commands, Git and lifecycle actions to the real backend. Local sample projects remain demonstrations, and the hosted AI agent automation is not yet enabled for live OpenRouter sessions; the native desktop supports approved agent actions. Browser navigation continues to use web frames, so websites with framing restrictions require a separate tab or native desktop. This deployment path requires a live acceptance test with authorized credentials and a real sandbox before production use.
