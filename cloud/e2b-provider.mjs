@@ -52,7 +52,7 @@ export class E2BProvider {
     if(!this.network)throw Error('Provisioning requires ADAPTAI_ALLOW_NETWORK=1 and explicit egress policy.');
     const Sandbox=await this.sdk();
     return Sandbox.create(this.template,{timeoutMs:this.idleMs+120000,lifecycle:{onTimeout:'pause',autoResume:false,pausedRetentionMs:this.retentionSeconds*1000},secure:true,allowInternetAccess:true,
-      ...(this.allowOut.length?{network:{allowOut:this.allowOut}}:{}),metadata:{app:'adaptai',conversation:session.id}});
+      network:{allowPublicTraffic:false,...(this.allowOut.length?{allowOut:this.allowOut}:{})},metadata:{app:'adaptai',conversation:session.id}});
   }
   async connect(id){const Sandbox=await this.sdk();return Sandbox.connect(id,{timeoutMs:this.idleMs+120000});}
   async pause(sbx){await sbx.pause({mode:'filesystem'});}
