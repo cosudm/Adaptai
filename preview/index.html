@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>AdaptAI — Development workspace</title>
   <style>*{box-sizing:border-box}
 :root{--bg:#101a29;--side:#152234;--panel:#112033;--surface:#1b2b3e;--surface2:#203348;--border:#2b4054;--text:#e9edf3;--muted:#91a5bb;--subtle:#718aa4;--accent:#50d3ba;--accent-soft:#1c494a;--accent-text:#062922;--red:#ffa99d;--shadow:#070d187a;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
@@ -52,13 +52,13 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
 .cloud-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 15px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}.cloud-controls>div{flex:1;min-width:115px}.cloud-state{font-size:12px;color:var(--accent);font-weight:650}.cloud-controls small{font-size:10px;display:block;color:var(--muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.cloud-controls button{font-size:11px;padding:6px 8px}.cloud-danger{border:1px solid var(--border);color:var(--red);border-radius:6px}.cloud-controls button:disabled{opacity:.4}.cloud-controls .cloud-state[data-state=unknown],.cloud-controls .cloud-state[data-state=error]{color:var(--red)}
 .top-actions #cloudLaunchBtn{white-space:nowrap;font-size:13px}.dialog-body label small{color:var(--muted);font-size:11px;font-weight:400}
 
-.preview-mode{margin-left:12px;padding:5px 10px;border:1px solid var(--accent);border-radius:20px;font-size:11px;color:var(--accent);white-space:nowrap} #previewPage{justify-content:center;text-align:center;padding:32px}#previewPage button{align-self:center}</style>
+.preview-mode{margin-left:12px;padding:5px 10px;border:1px solid var(--accent);border-radius:20px;font-size:11px;color:var(--accent);white-space:nowrap} .live-app-view{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--panel)}.live-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--surface)}.live-app-toolbar a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}.live-app-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}.live-app-note{padding:8px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);line-height:1.4}.live-app-view.hidden,.live-app-frame.hidden{display:none!important}</style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>BROWSER PREVIEW</small></span></div>
     <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <span class="preview-mode" title="All desktop and AI actions are simulated. No API calls or charges.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+    <span class="preview-mode" title="Desktop and AI services are simulated. HTTPS websites in Workbench are live when embedding is supported.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
   </header>
   <div class="layout" id="layout">
     <aside class="sidebar">
@@ -118,9 +118,9 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
         <div id="browserHost" class="browser-host">
           <div class="browser-home" id="browserHome">
             <div class="browser-orb" aria-hidden="true"><span>◎</span></div>
-            <h2>Stay in your workflow.</h2><p>Open docs, preview local apps, or navigate any web page without leaving your project.</p>
+            <h2>Stay in your workflow.</h2><p>Open web apps and documentation in Workbench. Sites that prevent framing can open in a separate tab.</p>
             <form id="homeSearch"><input id="homeAddress" placeholder="Search or enter URL" aria-label="Search or enter URL"><button class="primary" type="submit">Go</button></form>
-            <div class="links"><button data-url="https://github.com"><b>GH</b>GitHub</button><button data-url="https://developer.mozilla.org"><b>MD</b>MDN</button><button data-url="https://stackoverflow.com"><b>SO</b>Stack Overflow</button><button data-url="http://localhost:3000"><b>LP</b>Local preview</button></div>
+            <div class="links"><button data-url="https://dev.freedomdrive.app/sign-in"><b>FD</b>FreedomDRIVE</button><button data-url="https://github.com"><b>GH</b>GitHub</button><button data-url="https://developer.mozilla.org"><b>MD</b>MDN</button><button data-url="https://stackoverflow.com"><b>SO</b>Stack Overflow</button><button data-url="http://localhost:3000"><b>LP</b>Local preview</button></div>
           </div>
         </div>
         <div id="browserStatus" class="pane-status">Browser ready</div>
@@ -238,7 +238,31 @@ const models=[
 {id:'demo/text:free',name:'Text Free (sample)',author:'Demo',tools:false,free:true,context:16000,prompt:0,completion:0}];
 function updateTab(tid){const t=tabs[tid];if(t)emit('browser:update',{id:tid,url:t.history[t.pos],title:new URL(t.history[t.pos]).hostname,loading:false,back:t.pos>0,forward:t.pos<t.history.length-1})}
 function target(v){v=v.trim();if(!/^https?:\/\//i.test(v))v=/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v);const u=new URL(v);if(!['https:','http:'].includes(u.protocol))throw Error('Only HTTP(S) pages supported');return u.href}
-function renderPage(tid){let host=document.getElementById('browserHost'),page=document.getElementById('previewPage');if(!host)return;if(!page){page=document.createElement('div');page.id='previewPage';page.className='browser-home hidden';host.append(page)}page.classList.toggle('hidden',!tid);if(!tid||!tabs[tid])return;const u=tabs[tid].history[tabs[tid].pos];page.replaceChildren();const heading=document.createElement('h2');heading.textContent=new URL(u).hostname;const p=document.createElement('p');p.textContent='Browser navigation is simulated here. Open the destination in a separate tab to visit the live site.';const b=document.createElement('button');b.className='primary';b.textContent='Open live destination ↗';b.onclick=()=>window.open(u,'_blank','noopener,noreferrer');page.append(heading,p,b)}
+const previewFrames=new Map();
+function renderPage(tid){
+  const host=document.getElementById('browserHost');if(!host)return;
+  for(const [key,view] of previewFrames)view.root.classList.toggle('hidden',key!==tid);
+  if(!tid||!tabs[tid])return;
+  const u=tabs[tid].history[tabs[tid].pos],url=new URL(u);
+  let view=previewFrames.get(tid);
+  if(!view){
+    const root=document.createElement('section');root.className='live-app-view';root.setAttribute('aria-label','Live web app');
+    const toolbar=document.createElement('div');toolbar.className='live-app-toolbar';
+    const caption=document.createElement('span');
+    const external=document.createElement('a');external.textContent='Open in browser ↗';external.target='_blank';external.rel='noopener noreferrer';
+    const frame=document.createElement('iframe');frame.className='live-app-frame';frame.title='Embedded web application';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    const note=document.createElement('div');note.className='live-app-note';note.textContent='If the app refuses to display or sign in, use Open in browser. This preview cannot override site framing or cookie restrictions.';
+    toolbar.append(caption,external);root.append(toolbar,frame,note);host.append(root);view={root,caption,external,frame,note,url:null};previewFrames.set(tid,view);
+  }
+  view.root.classList.remove('hidden');view.caption.textContent=url.hostname;view.external.href=u;
+  const allowed=url.protocol==='https:'&&url.origin!==location.origin&&!['raw.githack.com','rawcdn.githack.com'].includes(url.hostname);
+  view.frame.classList.toggle('hidden',!allowed);
+  if(allowed){if(view.url!==u){view.url=u;view.frame.src=u}view.note.textContent='If the app blocks embedding or login, open it in a separate browser tab. Workbench history tracks addresses entered here, not internal app navigation.'}
+  else{view.frame.removeAttribute('src');view.url=null;view.note.textContent='This address cannot be safely embedded in the hosted preview. Use Open in browser instead.'}
+}
+function reloadPreviewFrame(tid){const view=previewFrames.get(tid);if(view&&view.url)view.frame.src=view.url}
+function closePreviewFrame(tid){const view=previewFrames.get(tid);if(view){view.root.remove();previewFrames.delete(tid)}}
+
 let pending={};
 window.adaptai={
 on:(name,fn)=>(events[name]||(events[name]=[])).push(fn),
@@ -246,7 +270,7 @@ projects:{list:async()=>clone(projects),add:async()=>{const name=prompt('Name a 
 files:{list:async(p,r)=>entries(p).filter(e=>e.path.split('/').slice(0,-1).join('/')===r),find:async(p,q)=>entries(p).filter(e=>e.path.toLowerCase().includes(q.toLowerCase())),read:async(p,f)=>files(p)[f]??'',write:async(p,f,t)=>{files(p)[valid(f)]=t;persist()},create:async(p,f)=>{f=valid(f);if(f in files(p))throw Error('File exists');files(p)[f]='';persist()},mkdir:async(p,f)=>{(dirs[p]||(dirs[p]=[])).push(valid(f));persist()}},
 git:{status:async(p)=>{const g=state(p);return {status:'## '+g.branch+(g.dirty?'\n'+(g.staged?'M  ':' M ')+'src/renderer.js':''),branches:[...new Set([...g.branches,g.branch])],staged:g.dirty&&g.staged?diff:'',diff:g.dirty&&!g.staged?diff:''}},action:async(p,a,v)=>{const g=state(p);if(a==='stage')g.staged=true;if(a==='unstage')g.staged=false;if(a==='branch'||a==='switch'){g.branch=v;g.branches.push(v)}if(a==='commit'){g.dirty=false;g.staged=false}persist();return 'Demo Git action: '+a}},
 terminal:{run:async(p,t,c)=>{pending[t]=setTimeout(()=>{const cmd=c.trim(),out=cmd==='pwd'?proj(p).root:cmd==='ls'||cmd==='ls -la'?'README.md  package.json  src':cmd==='git status'?'On branch '+state(p).branch:cmd==='node --version'?'v24.0.0 (sample)':cmd==='npm run check'?'Demo check completed successfully (simulated)':cmd.startsWith('echo ')?cmd.slice(5):'Command recorded in preview. No shell process was executed.';emit('terminal:data',{id:t,text:'[demo] '+out+'\n'});emit('terminal:exit',{id:t,code:0});delete pending[t]},500)},input:async(t,v)=>emit('terminal:data',{id:t,text:'[demo input] '+v}),stop:async(t)=>{clearTimeout(pending[t]);delete pending[t];emit('terminal:exit',{id:t,code:null})}},
-browser:{open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{delete tabs[t];if(activePage===t)renderPage(null)}},
+browser:{open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='reload'){reloadPreviewFrame(t);return}if(a==='stop')return;if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{closePreviewFrame(t);delete tabs[t];if(activePage===t)renderPage(null)}},
 settings:{get:async()=>clone(config),save:async(v)=>{config={endpoint:v.endpoint,model:v.model,hasKey:!v.clearKey,encrypted:false};save('config',config);return clone(config)}},
 router:{catalog:async()=>{await wait();return {data:models,fetchedAt:Date.now()}},endpoints:async()=>({data:[{name:'Demo provider A',tag:'demo-a',tools:true},{name:'Demo provider B',tag:'demo-b',tools:false}]})},
 cloud:{config:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),configure:async()=>({endpoint:'https://demo.invalid',hasKey:true,encrypted:false}),health:async()=>({provider:'Demo E2B',maxActive:3,idleMinutes:30,networkEnabled:false}),create:async(v)=>{await wait(700);return newProject({...seed,id:id(),name:v.repo.split('/').pop(),repo:v.repo,base:v.base||'main',conversationId:v.conversationId,environment:{state:'running',branch:'adaptai/'+v.conversationId.slice(0,8),sandboxId:'preview-only',audit:[{event:'Simulated provision',detail:'No external service called',at:Date.now()}]}})},action:async(p,a)=>{const e=proj(p).environment;if(a!=='status'){e.state=({pause:'paused',resume:'running',terminate:'terminated'})[a]||e.state;e.audit.push({event:'Simulated '+a,detail:'Browser-only lifecycle change',at:Date.now()});persist()}return clone(e)}},
