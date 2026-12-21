@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check orchestrator.mjs && node --check e2b-provider.mjs && node --test test/*.test.mjs"
+    "check": "node --check server.mjs && node --check orchestrator.mjs && node --check e2b-provider.mjs && node --check preview-proxy.mjs && node --test test/*.test.mjs"
   },
   "dependencies": {
     "e2b": "^2.67.0"
