@@ -11,10 +11,10 @@
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>DESKTOP WORKSPACE</small></span></div>
     <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleDock" class="tool-button" title="Toggle workspace panel" aria-label="Toggle workspace panel">▥</button></div>
+    <div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
   </header>
   <div class="layout" id="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="projectsSidebar">
       <button id="newChat" class="primary new-chat"><span>＋</span> New conversation <kbd>Ctrl⇧N</kbd></button>
       <label class="side-search"><span>⌕</span><input id="chatSearch" placeholder="Find conversations" aria-label="Find conversations"></label>
       <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div>
@@ -23,7 +23,7 @@
       <div id="chatList" class="chat-list"></div>
       <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Projects stay on this device</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
     </aside>
-    <main class="conversation">
+    <div class="panel-divider" id="leftDivider" role="separator" aria-label="Resize projects sidebar" aria-orientation="vertical" aria-controls="projectsSidebar" tabindex="0" title="Drag to resize · double-click to hide"></div><main class="conversation">
       <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
       <div id="cloudControls" class="cloud-controls hidden"><div><span id="cloudState" class="cloud-state">Cloud environment</span><small id="cloudBranch"></small></div><button id="cloudRefresh" class="secondary">Status</button><button id="cloudResume" class="secondary">Resume</button><button id="cloudPause" class="secondary">Pause</button><button id="cloudAudit" class="secondary">Audit</button><button id="cloudTerminate" class="cloud-danger">Destroy</button></div><div id="messages" class="messages">
         <div class="welcome" id="welcome">
@@ -53,7 +53,7 @@
         <div class="compose-note">AI actions require approval. <span id="providerState">Provider not configured</span></div>
       </div>
     </main>
-    <section class="dock" id="dock">
+    <div class="panel-divider" id="rightDivider" role="separator" aria-label="Resize workbench" aria-orientation="vertical" aria-controls="dock" tabindex="0" title="Drag to resize · double-click to hide"></div><section class="dock" id="dock">
       <div class="panel-heading dock-heading"><div><span class="eyebrow">WORKBENCH</span><h2>Workspace tools</h2></div><span id="dockProject" class="pill">No project</span></div>
       <nav class="dock-tabs" aria-label="Workspace tools">
         <button data-pane="browser" class="active"><span>◉</span> Browser</button>
