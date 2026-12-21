@@ -1,0 +1,33 @@
+# Single-tenant AdaptAI gateway. Review Render charges before deploying.
+services:
+  - type: web
+    name: adaptai-workspace
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./cloud/Dockerfile.web
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /
+    disk:
+      name: adaptai-session-registry
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: E2B_API_KEY
+        sync: false
+      - key: ADAPTAI_CONTROL_TOKEN
+        generateValue: true
+      - key: ADAPTAI_ALLOWED_REPOS
+        value: cosudm/Adaptai
+      - key: ADAPTAI_ALLOW_NETWORK
+        value: "1"
+      - key: ADAPTAI_MAX_ACTIVE
+        value: "1"
+      - key: ADAPTAI_IDLE_MINUTES
+        value: "10"
+      - key: ADAPTAI_RETENTION_DAYS
+        value: "7"
+      - key: ADAPTAI_STATE_FILE
+        value: /app/data/sessions.json
+      - key: ADAPTAI_BIND_HOST
+        value: 0.0.0.0
