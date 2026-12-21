@@ -1,5 +1,6 @@
 import http from 'node:http';
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
 import { Orchestrator } from './orchestrator.mjs';
 import { E2BProvider } from './e2b-provider.mjs';
@@ -21,7 +22,12 @@ async function parse(req){
   let text='';for await(const chunk of req){text+=chunk;if(text.length>5*1024*1024)throw Error('Request body too large.');}
   const result=JSON.parse(text||'{}');if(!result||typeof result!=='object'||Array.isArray(result))throw Error('Expected JSON object.');return result;
 }
+const workspacePage=await readFile(new URL('../preview/index.html',import.meta.url)).catch(()=>null);
 const server=http.createServer(async(req,res)=>{
+  if(workspacePage&&['GET','HEAD'].includes(req.method)&&req.url==='/'){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'",'Referrer-Policy':'no-referrer','Cross-Origin-Opener-Policy':'same-origin'});
+    return res.end(req.method==='HEAD'?undefined:workspacePage);
+  }
   if(!authorized(req))return respond(res,401,{error:'Unauthorized'});
   try{
     const url=new URL(req.url,'http://localhost');
