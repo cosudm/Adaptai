@@ -69,23 +69,25 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
 .dock-tabs{overflow-x:auto;scrollbar-width:thin;min-width:0}.dock-tabs button{flex-shrink:0}
 @media(max-width:960px){.topbar{padding:0 10px;gap:8px}.brand small{display:none}.brand{font-size:20px}.mark{width:29px;height:29px}.workspace-name{display:none}.top-actions{margin-left:auto}.panel-toggle{padding:6px}.preview-mode{margin-left:0!important}}
 @media(max-width:650px){.brand{display:none}.topbar{padding:0 5px;gap:4px}.top-actions{gap:3px}.top-actions .secondary,.top-actions .primary{padding:6px;font-size:11px}.panel-toggle{font-size:11px;padding:5px}.preview-mode{display:none}}
-.provider-connect{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:11px;padding:0;text-align:right;white-space:normal;cursor:pointer}</style>
+.provider-connect{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:11px;padding:0;text-align:right;white-space:normal;cursor:pointer}
+.cloud-setup-dialog{width:min(560px,92vw);max-height:92vh;overflow:auto}.cloud-setup-dialog .dialog-body{gap:14px}.cloud-setup-dialog .dialog-title{align-items:flex-start}.cloud-setup-dialog .dialog-title h2{margin:0 0 5px}.cloud-setup-notice{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}.cloud-setup-notice strong{font-size:13px;color:var(--text)}.cloud-setup-notice.connected strong{color:var(--accent)}.cloud-setup-notice small{color:var(--muted);font-size:12px;line-height:1.45}.cloud-setup-section{border:1px solid var(--border);padding:14px;border-radius:9px;display:flex;flex-direction:column;gap:10px}.cloud-setup-section h3{font-size:14px;margin:0;color:var(--text)}.cloud-setup-section p{font-size:13px}.setup-links{display:flex;flex-wrap:wrap;gap:8px}.setup-links a{display:inline-flex;padding:8px 10px;border-radius:6px;border:1px solid var(--border);color:var(--accent);font-size:12px;text-decoration:none;background:var(--surface)}.cloud-field-note{margin-top:6px!important;font-size:11px!important}.cloud-setup-section #cloudCredentials{display:flex;flex-direction:column;gap:8px}.cloud-setup-section input{width:100%}.cloud-setup-section input[type=checkbox]{width:auto}
+</style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Adapt<span class="brand-ai">AI</span><small>BROWSER PREVIEW</small></span></div>
     <div class="workspace-name"><span class="workspace-icon" id="workspaceIcon">◫</span><div><span id="workspaceTitle">Personal workspace</span><small id="workspaceSub">Local environment</small></div></div>
-    <span class="preview-mode" id="previewMode" title="Real OpenRouter AI and E2B cloud tools require connected gateways.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary">Open local</button><button id="cloudLaunchBtn" class="primary">Cloud session</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
+    <span class="preview-mode" id="previewMode" title="Real OpenRouter AI and E2B cloud tools require connected gateways.">DEMO MODE</span><div class="top-actions"><button id="openProjectTop" class="secondary" title="Grant folder access for this tab. Use a trusted private gateway or the desktop app for sensitive files.">Open folder</button><button id="cloudLaunchBtn" class="primary">Cloud workspace</button><button id="settingsBtn" class="tool-button" title="Provider and application settings" aria-label="Settings">⚙</button><button id="toggleSidebar" class="panel-toggle" title="Show or hide projects and conversations" aria-label="Toggle projects sidebar" aria-controls="projectsSidebar" aria-pressed="true">▏ Projects</button><button id="toggleDock" class="panel-toggle" title="Show or hide workbench" aria-label="Toggle workbench" aria-controls="dock" aria-pressed="true">Workbench ▏</button><button id="focusDock" class="tool-button" title="Expand workbench to full width" aria-label="Focus workbench" aria-pressed="false">⛶</button></div>
   </header>
   <div class="layout" id="layout">
     <aside class="sidebar" id="projectsSidebar">
       <button id="newChat" class="primary new-chat"><span>＋</span> New conversation <kbd>Ctrl⇧N</kbd></button>
       <label class="side-search"><span>⌕</span><input id="chatSearch" placeholder="Find conversations" aria-label="Find conversations"></label>
-      <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div>
+      <div class="section-label">PROJECTS <button id="addProject" title="Open local folder" aria-label="Add project">＋</button></div><button type="button" id="importFolder" class="secondary" title="Import local folder without writing to the computer">Import folder (read-only)</button>
       <div class="project-list" id="projectList"></div>
       <div class="section-label chat-heading">CONVERSATIONS <button id="archiveToggle" title="Toggle archived chats">Archive</button></div>
       <div id="chatList" class="chat-list"></div>
-      <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Sample data in browser</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
+      <div class="side-bottom"><div class="local-icon">◈</div><div><b>Local workspace</b><small>Folder access ends on reload</small></div><button id="footerSettings" aria-label="Settings" title="Settings">⚙</button></div>
     </aside>
     <div class="panel-divider" id="leftDivider" role="separator" aria-label="Resize projects sidebar" aria-orientation="vertical" aria-controls="projectsSidebar" tabindex="0" title="Drag to resize · double-click to hide"></div><main class="conversation">
       <div class="panel-heading"><div><span class="eyebrow">ASSISTANT</span><h2 id="chatTitle">New conversation</h2></div><div class="chat-head-actions"><button id="usageMeter" class="usage-meter" title="View conversation and workspace usage">Usage</button><button id="renameChat" class="tool-button" title="Rename conversation" aria-label="Rename conversation">⋯</button></div></div>
@@ -109,12 +111,12 @@ dialog.wide-dialog{width:min(760px,92vw);max-height:90vh;overflow:auto}
         <form id="composer" class="composer">
           <textarea id="promptInput" rows="3" placeholder="Ask AdaptAI or describe a task…" aria-label="Message"></textarea>
           <div class="composer-footer">
-            <label class="switch"><input type="checkbox" id="agentToggle"><span></span> Agent tools</label>
+            <label class="switch" title="Live agent tools currently require AdaptAI Desktop"><input type="checkbox" id="agentToggle" disabled><span></span> Agent tools</label>
             <button type="button" id="modelLabel" class="model-label" title="Choose model, provider and fallbacks">Choose model</button>
             <button type="submit" id="sendBtn" class="send" title="Send message" aria-label="Send message">↑</button>
           </div>
         </form>
-        <div class="compose-note">Cloud tools require a connected gateway; AI requires OpenRouter. <button type="button" id="providerState" class="provider-connect" title="Configure OpenRouter API key">Connect OpenRouter</button></div>
+        <div class="compose-note">OpenRouter for AI · cloud gateway for Linux tools. <button type="button" id="providerState" class="provider-connect" title="Configure OpenRouter API key">Connect OpenRouter</button></div>
       </div>
     </main>
     <div class="panel-divider" id="rightDivider" role="separator" aria-label="Resize workbench" aria-orientation="vertical" aria-controls="dock" tabindex="0" title="Drag to resize · double-click to hide"></div><section class="dock" id="dock">
@@ -165,7 +167,7 @@ Open a project to run commands in its directory.
         <div class="git-toolbar"><div><b>Source control</b><small id="gitBranch">No repository selected</small></div><button id="refreshGit" class="secondary">Refresh</button></div>
         <div class="git-actions"><button id="initGit" class="secondary">Initialize</button><button id="newBranch" class="secondary">New branch</button><select id="branchSelect" aria-label="Switch Git branch"><option>Switch branch…</option></select><button id="stageAll" class="secondary">Stage all</button><button id="unstageAll" class="secondary">Unstage all</button></div>
         <form id="commitForm" class="git-commit"><input id="commitMessage" placeholder="Commit message" aria-label="Commit message"><button class="primary">Commit</button></form>
-        <div class="git-scroll"><h3>Status</h3><pre id="gitStatus">Open a local Git repository.</pre><div class="diff-heading"><h3>Changes</h3><button id="reviewDiff" class="secondary">Review with AI</button></div><pre id="gitDiff">No diff loaded.</pre></div>
+        <div class="git-scroll"><h3>Status</h3><pre id="gitStatus">Select a cloud workspace to run Git operations.</pre><div class="diff-heading"><h3>Changes</h3><button id="reviewDiff" class="secondary">Review with AI</button></div><pre id="gitDiff">No diff loaded.</pre></div>
       </div>
     </section>
   </div>
@@ -208,26 +210,33 @@ Open a project to run commands in its directory.
   </div>
 </dialog>
 
-<dialog id="cloudConfigDialog">
+<dialog id="cloudConfigDialog" class="cloud-setup-dialog">
 <form id="cloudConfigForm" class="dialog-body">
-<div class="dialog-title"><div><span class="eyebrow">EXECUTION GATEWAY</span><h2>Cloud control plane</h2></div><button type="button" class="tool-button" data-close="cloudConfigDialog">×</button></div>
-<p>Connect to your deployed AdaptAI control plane. The gateway serves this app and owns E2B credentials. Enter tokens only on your dedicated gateway origin. If using the public UI preview, enter the gateway URL and click Open hosted workspace.</p>
-<label>Control plane URL<input id="cloudEndpoint" placeholder="https://your-adaptai-gateway.example" required type="url"></label><button type="button" id="openCloudGateway" class="secondary">Open hosted workspace ↗</button>
-<label>Control plane access token<input id="cloudToken" type="password" autocomplete="off" placeholder="Token from your server"></label>
-<label class="check"><input id="cloudClearKey" type="checkbox"> Clear session access token</label>
-<div id="cloudConfigStatus" class="model-caption"></div>
-<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudConfigDialog">Cancel</button><button class="primary" type="submit">Save and check connection</button></div>
+<div class="dialog-title"><div><h2 id="cloudSetupTitle">Connect cloud workspaces</h2><p>Run each conversation in its own Linux environment.</p></div><button type="button" class="tool-button" data-close="cloudConfigDialog" aria-label="Close">×</button></div>
+<div id="cloudSetupNotice" class="cloud-setup-notice"><strong id="cloudSetupHeadline">Not connected</strong><small id="cloudSetupCopy">Cloud hosting must be set up before you can create a session.</small></div>
+<section id="cloudFirstTime" class="cloud-setup-section">
+<h3>First time setting up cloud?</h3>
+<p>AdaptAI needs one hosted gateway to create and manage E2B sandboxes. Set up the gateway once; then create workspaces whenever you need them.</p>
+<div class="setup-links"><a href="https://console.e2b.dev/" target="_blank" rel="noopener noreferrer">Create E2B account ↗</a><a href="https://github.com/cosudm/Adaptai/blob/main/cloud/README.md#hosted-browser-edition-live-cloud" target="_blank" rel="noopener noreferrer">Deployment instructions ↗</a></div>
+</section>
+<section class="cloud-setup-section">
+<h3 id="cloudConnectHeading">Already have a gateway?</h3>
+<label id="cloudEndpointLabel">Gateway address<input id="cloudEndpoint" placeholder="https://your-adaptai-gateway.example" required type="url" autocomplete="url"></label>
+<div id="cloudCredentials"><label>Workspace access token<input id="cloudToken" type="password" autocomplete="new-password" placeholder="Token set on your AdaptAI server"></label><p class="cloud-field-note">This is the AdaptAI server token, not your E2B or OpenRouter key.</p><label id="cloudClearRow" class="check hidden"><input id="cloudClearKey" type="checkbox"> Disconnect and clear session token</label></div>
+</section>
+<div id="cloudConfigStatus" class="model-caption" role="status"></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudConfigDialog">Cancel</button><button id="cloudConnectBtn" class="primary" type="submit">Open hosted workspace ↗</button></div>
 </form></dialog>
 <dialog id="cloudLaunchDialog">
 <form id="cloudLaunchForm" class="dialog-body">
-<div class="dialog-title"><div><span class="eyebrow">NEW ENGINEERING SESSION</span><h2>Provision cloud workspace</h2></div><button type="button" class="tool-button" data-close="cloudLaunchDialog">×</button></div>
-<div class="route-gateway"><span>E2B · Isolated Linux</span><button type="button" class="secondary" id="cloudLaunchSettings">Configure gateway</button></div>
+<div class="dialog-title"><div><span class="eyebrow">NEW ENGINEERING SESSION</span><h2>Create a cloud workspace</h2></div><button type="button" class="tool-button" data-close="cloudLaunchDialog">×</button></div>
+<div class="route-gateway"><span>E2B · Isolated Linux</span><button type="button" class="secondary" id="cloudLaunchSettings">Connection settings</button></div>
 <label>GitHub repository<input id="cloudRepo" placeholder="FreedomOperations/freedomdrive" required autocomplete="off"></label>
 <label>Base branch <small>optional; defaults to repository default</small><input id="cloudBase" placeholder="main" autocomplete="off"></label>
 <p>AdaptAI creates a new conversation and an isolated clone on a dedicated adaptai branch. It will not push changes to GitHub automatically. Real provisioning creates paid E2B compute and contacts the authorized GitHub repository.</p>
 <label class="check"><input type="checkbox" id="cloudConsent" required> I authorize paid cloud provisioning under the configured provider quota.</label>
 <div id="cloudLaunchStatus" class="model-caption"></div>
-<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudLaunchDialog">Cancel</button><button id="cloudProvision" type="submit" class="primary">Provision environment</button></div>
+<div class="dialog-actions"><button type="button" class="secondary" data-close="cloudLaunchDialog">Cancel</button><button id="cloudProvision" type="submit" class="primary">Create Linux workspace</button></div>
 </form></dialog>
 <dialog id="cloudAuditDialog" class="wide-dialog"><div class="dialog-body"><div class="dialog-title"><h2>Environment audit</h2><button class="tool-button" data-close="cloudAuditDialog">×</button></div><div id="cloudAuditList" class="usage-history"></div><div class="dialog-actions"><button class="secondary" data-close="cloudAuditDialog">Close</button></div></div></dialog>
 
@@ -237,7 +246,7 @@ Open a project to run commands in its directory.
 const S='adaptai-preview-v03:',read=(k,d)=>{try{return JSON.parse(localStorage.getItem(S+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(S+k,JSON.stringify(v))}catch{}},clone=x=>JSON.parse(JSON.stringify(x)),id=()=>crypto.randomUUID(),wait=(m=220)=>new Promise(r=>setTimeout(r,m)),events={};
 const emit=(name,arg)=>(events[name]||[]).forEach(f=>f(arg));
 const seed={id:'demo-linux',name:'AdaptAI · demo',root:'/workspace/Adaptai',kind:'cloud',repo:'cosudm/Adaptai',base:'main',conversationId:'demo-chat',pinned:true,environment:{state:'running',branch:'adaptai/demo-chat',sandboxId:'preview-only',audit:[{event:'Demo initialized',detail:'No remote compute was provisioned',at:Date.now()}]}};
-let projects=read('projects',[]).filter(p=>p.kind!=='cloud'||p.cloudEndpoint===location.origin),config={endpoint:'https://openrouter.ai/api/v1',model:read('config',{}).model||'openrouter/auto',hasKey:false,encrypted:false};
+let projects=read('projects',[]).filter(p=>p.kind==='cloud'&&p.cloudEndpoint===location.origin),config={endpoint:'https://openrouter.ai/api/v1',model:read('config',{}).model||'openrouter/auto',hasKey:false,encrypted:false};
 if(config.model.startsWith('demo/'))config.model='openrouter/auto';
 let sessionKey='',liveCatalog=null,cloudAccess='',cloudEndpoint='',cloudHealthy=false;
 const hostedGateway=!['rawcdn.githack.com','raw.githack.com','htmlpreview.github.io'].includes(location.hostname)&&['https:','http:'].includes(location.protocol);
@@ -269,7 +278,7 @@ async function runLiveChat(messages,route){
 }
 const samples={'README.md':'# AdaptAI Desktop\n\nBrowser preview — demonstration workspace.\n\n- Chat with configurable model routing\n- Isolated Linux session lifecycle\n- Files, terminal, and Git tools\n','package.json':'{\n  "name": "adaptai",\n  "version": "0.3.0",\n  "scripts": { "start": "electron ." }\n}\n','src/main.cjs':'// AdaptAI desktop entry point (illustrative)\nconst { app, BrowserWindow } = require("electron");\napp.whenReady().then(() => {\n  const win = new BrowserWindow({ width: 1440, height: 900 });\n  win.loadFile("src/index.html");\n});\n','src/renderer.js':'// Sample workspace file\nconst workspace = { name: "AdaptAI", mode: "cloud" };\nconsole.log(workspace);\n','src/styles.css':':root { --accent: #50d3ba; --background: #101a29; }\nbody { margin: 0; background: var(--background); }\n'};
 let trees=read('trees',{}),dirs=read('dirs',{}),git=read('git',{}),tabs={},activePage=null;
-function files(p){return trees[p]||(trees[p]={...samples})}function persist(){save('projects',projects);save('trees',trees);save('dirs',dirs);save('git',git)}
+function files(p){return trees[p]||(trees[p]={...samples})}function persist(){save('projects',projects.filter(p=>p.kind==='cloud'));}
 function valid(path){if(!path||path.includes('..')||path.startsWith('/')||path.includes('\\'))throw Error('Enter a project-relative path.');return path}
 function entries(p){const m={};for(const key of [...Object.keys(files(p)),...(dirs[p]||[]).map(d=>d+'/')]){const parts=key.split('/').filter(Boolean);for(let i=0;i<parts.length;i++){const path=parts.slice(0,i+1).join('/');m[path]={path,name:parts[i],kind:i<parts.length-1||key.endsWith('/')?'directory':'file'}}}return Object.values(m).sort((a,b)=>a.kind===b.kind?a.path.localeCompare(b.path):a.kind==='directory'?-1:1)}
 function newProject(data){projects.push(data);persist();return clone(data)}
@@ -296,7 +305,7 @@ function renderPage(tid){
     const toolbar=document.createElement('div');toolbar.className='live-app-toolbar';
     const caption=document.createElement('span');
     const external=document.createElement('a');external.textContent='Open in browser ↗';external.target='_blank';external.rel='noopener noreferrer';
-    const frame=document.createElement('iframe');frame.className='live-app-frame';frame.title='Embedded web application';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox',(sessionKey||cloudAccess)?'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox':'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    const frame=document.createElement('iframe');frame.className='live-app-frame';frame.title='Embedded web application';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox',(sessionKey||cloudAccess||localFolders.size)?'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox':'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     const note=document.createElement('div');note.className='live-app-note';note.textContent='If the app refuses to display or sign in, use Open in browser. This preview cannot override site framing or cookie restrictions.';
     toolbar.append(caption,external);root.append(toolbar,frame,note);host.append(root);view={root,caption,external,frame,note,url:null};previewFrames.set(tid,view);
   }
@@ -309,6 +318,31 @@ function renderPage(tid){
 function reloadPreviewFrame(tid){const view=previewFrames.get(tid);if(view&&view.url)view.frame.src=view.url}
 function closePreviewFrame(tid){const view=previewFrames.get(tid);if(view){view.root.remove();previewFrames.delete(tid)}}
 
+
+const localFolders=new Map(),SKIP_DIRS=new Set(['.git','node_modules','.next','dist','build','vendor','__pycache__','.cache']);
+const MAX_TEXT=2*1024*1024;
+const pathParts=p=>{if(typeof p!=='string'||p.startsWith('/')||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('Use a project-relative file path.');return p.split('/')};
+function localFolder(p){const f=localFolders.get(p);if(!f)throw Error('Reopen the local folder to grant access.');return f}
+function localProject(folder){const p={id:id(),name:folder.name,root:'Local folder / '+folder.name,kind:'local',readOnly:!folder.handle};localFolders.set(p.id,folder);projects.push(p);return clone(p)}
+async function openDirectory(){
+  for(const tid of [...previewFrames.keys()])closePreviewFrame(tid);
+  if(typeof window.showDirectoryPicker==='function'&&window.top===window.self){try{const handle=await window.showDirectoryPicker({mode:'readwrite'});for(const [p,f] of localFolders)if(f.handle&&await handle.isSameEntry(f.handle))return clone(proj(p));return localProject({name:handle.name,handle});}catch(e){if(['AbortError','NotAllowedError'].includes(e.name))return null;if(!['SecurityError','TypeError'].includes(e.name))throw e;}}
+  return importDirectory();
+}
+function importDirectory(){for(const tid of [...previewFrames.keys()])closePreviewFrame(tid);return new Promise(resolve=>{const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.setAttribute('webkitdirectory','');picker.setAttribute('directory','');picker.style.display='none';document.body.append(picker);const done=value=>{picker.remove();resolve(value)};picker.addEventListener('cancel',()=>done(null),{once:true});picker.addEventListener('change',()=>{const list=[...picker.files];if(!list.length)return done(null);const name=(list[0].webkitRelativePath||list[0].name).split('/')[0],snapshot=new Map();for(const file of list){const relative=file.webkitRelativePath?.split('/').slice(1).join('/')||file.name;if(relative.split('/').slice(0,-1).some(x=>SKIP_DIRS.has(x)))continue;snapshot.set(relative,file);}done(localProject({name,snapshot}));},{once:true});picker.click();})}
+async function localDir(p,relative=''){let d=localFolder(p).handle;if(!d)throw Error('Imported folders are read-only.');if(relative)for(const part of pathParts(relative))d=await d.getDirectoryHandle(part);return d}
+async function localFileHandle(p,path,create=false){const parts=pathParts(path),name=parts.pop(),parent=await localDir(p,parts.join('/'));return parent.getFileHandle(name,{create})}
+async function localList(p,r=''){
+  const f=localFolder(p),prefix=r?r+'/':'',out=new Map();
+  if(f.handle){const d=await localDir(p,r);for await(const item of d.values()){if(item.kind==='directory'&&SKIP_DIRS.has(item.name))continue;out.set(item.name,{name:item.name,path:prefix+item.name,kind:item.kind});}}
+  else{for(const path of f.snapshot.keys()){if(!path.startsWith(prefix))continue;const rest=path.slice(prefix.length),[name,...tail]=rest.split('/');if(!name)continue;out.set(name,{name,path:prefix+name,kind:tail.length?'directory':'file'});}}
+  return [...out.values()].sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name):a.kind==='directory'?-1:1)
+}
+async function localFind(p,q){const matches=[],queue=[''];let visited=0;while(queue.length&&visited<3500&&matches.length<250){const r=queue.shift();for(const x of await localList(p,r)){visited++;if(x.path.toLowerCase().includes(q.toLowerCase()))matches.push(x);if(x.kind==='directory')queue.push(x.path);if(visited>=3500||matches.length>=250)break;}}return matches}
+async function localRead(p,path){pathParts(path);const f=localFolder(p),file=f.handle?await(await localFileHandle(p,path)).getFile():f.snapshot.get(path);if(!file)throw Error('File not found.');if(file.size>MAX_TEXT)throw Error('File exceeds the 2 MB text limit.');const bytes=await file.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{throw Error('Only UTF-8 text files are editable.')}if(text.includes('\0'))throw Error('Binary files cannot be opened in the text editor.');return text}
+async function localWrite(p,path,content,expected){const handle=await localFileHandle(p,path);if(typeof expected==='string'&&await localRead(p,path)!==expected)throw Error('File changed externally. Close and reopen it before editing.');if(new Blob([content]).size>MAX_TEXT)throw Error('File exceeds the 2 MB text limit.');const w=await handle.createWritable();try{await w.write(content);await w.close()}catch(e){await w.abort().catch(()=>{});throw e}return true}
+async function localCreate(p,path,dir=false){const parts=pathParts(path),name=parts.pop(),parent=await localDir(p,parts.join('/'));for await(const entry of parent.values())if(entry.name===name)throw Error('An entry already exists.');if(dir)await parent.getDirectoryHandle(name,{create:true});else await parent.getFileHandle(name,{create:true});return true}
+
 function isRemote(p){return proj(p).kind==='cloud'}
 function validateGateway(value){const u=new URL(value);if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Use a dedicated HTTPS control plane URL or local development URL.');return u.origin}
 async function cloudRequest(path,body,token=cloudAccess,endpoint=cloudEndpoint){if(!token||!endpoint)throw Error('Connect your live cloud control plane first.');if(!hostedGateway||endpoint!==location.origin)throw Error('Open the private hosted AdaptAI workspace before entering the token.');let r;try{r=await fetch(endpoint+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(240000)})}catch(e){throw Error('Cloud request could not be confirmed. Check the control plane and E2B console before retrying.')}let payload;try{payload=await r.json()}catch{throw Error('Control plane returned an invalid response.')}if(!r.ok)throw Error(String(payload.error||'Cloud request failed').slice(0,2000));return payload}
@@ -319,15 +353,15 @@ async function pollRemoteJob(p,j,onData){let after=0,output='';for(let i=0;i<650
 let pending={};
 window.adaptai={
 on:(name,fn)=>(events[name]||(events[name]=[])).push(fn),
-projects:{list:async()=>clone(projects),add:async()=>{const name=prompt('Name a simulated local project','My project');if(!name)return null;return newProject({id:id(),name,root:'/demo/'+name,kind:'local'})},patch:async(p,x)=>{Object.assign(proj(p),x);persist();return clone(proj(p))},remove:async(p)=>{if(isRemote(p)&&proj(p).environment?.state!=='terminated')throw Error('Terminate the remote environment before removing it.');projects=projects.filter(x=>x.id!==p);persist()},reveal:async()=>emit('notice','Preview mode: no local folder is accessed.')},
-files:{list:async(p,r)=>isRemote(p)?remote(p,'file',{op:'list',args:{path:r}}):entries(p).filter(e=>e.path.split('/').slice(0,-1).join('/')===r),find:async(p,q)=>isRemote(p)?remote(p,'file',{op:'find',args:{query:q}}):entries(p).filter(e=>e.path.toLowerCase().includes(q.toLowerCase())),read:async(p,f)=>isRemote(p)?remote(p,'file',{op:'read',args:{path:f}}):files(p)[f]??'',write:async(p,f,t,expected)=>{if(isRemote(p))return remote(p,'file',{op:'write',args:{path:f,content:t,expected}});files(p)[valid(f)]=t;persist()},create:async(p,f)=>{if(isRemote(p))return remote(p,'file',{op:'create',args:{path:f}});f=valid(f);if(f in files(p))throw Error('File exists');files(p)[f]='';persist()},mkdir:async(p,f)=>{if(isRemote(p))return remote(p,'file',{op:'mkdir',args:{path:f}});(dirs[p]||(dirs[p]=[])).push(valid(f));persist()}},
-git:{status:async(p)=>{if(isRemote(p))return remote(p,'git',{op:'status'});const g=state(p);return {status:'## '+g.branch+(g.dirty?'\n'+(g.staged?'M  ':' M ')+'src/renderer.js':''),branches:[...new Set([...g.branches,g.branch])],staged:g.dirty&&g.staged?diff:'',diff:g.dirty&&!g.staged?diff:''}},action:async(p,a,v)=>{if(isRemote(p))return remote(p,'git',{op:a,arg:v});const g=state(p);if(a==='stage')g.staged=true;if(a==='unstage')g.staged=false;if(a==='branch'||a==='switch'){g.branch=v;g.branches.push(v)}if(a==='commit'){g.dirty=false;g.staged=false}persist();return 'Demo Git action: '+a}},
+projects:{list:async()=>clone(projects),add:openDirectory,import:importDirectory,patch:async(p,x)=>{Object.assign(proj(p),x);persist();return clone(proj(p))},remove:async(p)=>{if(isRemote(p)&&proj(p).environment?.state!=='terminated')throw Error('Terminate the remote environment before removing it.');localFolders.delete(p);projects=projects.filter(x=>x.id!==p);persist()},reveal:async()=>emit('notice','Use your system file explorer to reveal the folder.')},
+files:{list:async(p,r)=>isRemote(p)?remote(p,'file',{op:'list',args:{path:r}}):localList(p,r),find:async(p,q)=>isRemote(p)?remote(p,'file',{op:'find',args:{query:q}}):localFind(p,q),read:async(p,f)=>isRemote(p)?remote(p,'file',{op:'read',args:{path:f}}):localRead(p,f),write:async(p,f,t,expected)=>isRemote(p)?remote(p,'file',{op:'write',args:{path:f,content:t,expected}}):localWrite(p,f,t,expected),create:async(p,f)=>isRemote(p)?remote(p,'file',{op:'create',args:{path:f}}):localCreate(p,f),mkdir:async(p,f)=>isRemote(p)?remote(p,'file',{op:'mkdir',args:{path:f}}):localCreate(p,f,true)},
+git:{status:async(p)=>{if(isRemote(p))return remote(p,'git',{op:'status'});throw Error('Local Git execution requires AdaptAI Desktop. Use a cloud session for Git in this browser.')},action:async(p,a,v)=>{if(isRemote(p))return remote(p,'git',{op:a,arg:v});throw Error('Local Git execution is not available in the web browser.')}},
 terminal:{run:async(p,t,c)=>{if(isRemote(p)){const {jobId}=await remote(p,'run',{command:c});remoteJobs.set(t,{p,jobId});pollRemoteJob(p,jobId,text=>emit('terminal:data',{id:t,text})).then(d=>{if(d.error)emit('terminal:data',{id:t,text:'\n'+d.error+'\n'});emit('terminal:exit',{id:t,code:d.exitCode})}).catch(e=>{emit('terminal:data',{id:t,text:e.message+'\n'});emit('terminal:exit',{id:t,code:null})}).finally(()=>remoteJobs.delete(t));return}pending[t]=setTimeout(()=>{emit('terminal:data',{id:t,text:'[demo] Local shell unavailable in web browser. Provision a cloud workspace.\n'});emit('terminal:exit',{id:t,code:0});delete pending[t]},300)},input:async(t,v)=>{const j=remoteJobs.get(t);if(j)return remote(j.p,'input',{jobId:j.jobId,data:v});emit('terminal:data',{id:t,text:'[demo input] '+v})},stop:async(t)=>{const j=remoteJobs.get(t);if(j)return remote(j.p,'stop',{jobId:j.jobId});clearTimeout(pending[t]);delete pending[t];emit('terminal:exit',{id:t,code:null})}},
 browser:{reset:async()=>{for(const tid of [...previewFrames.keys()])closePreviewFrame(tid)},open:async(t,v)=>{const u=target(v);let b=tabs[t]||(tabs[t]={history:[],pos:-1});b.history=b.history.slice(0,b.pos+1);b.history.push(u);b.pos++;setTimeout(()=>updateTab(t),250);return u},show:async(t)=>{activePage=t;renderPage(t)},action:async(t,a)=>{const b=tabs[t];if(!b)return;if(a==='external'){window.open(b.history[b.pos],'_blank','noopener,noreferrer');return}if(a==='reload'){reloadPreviewFrame(t);return}if(a==='stop')return;if(a==='back')b.pos=Math.max(0,b.pos-1);if(a==='forward')b.pos=Math.min(b.history.length-1,b.pos+1);updateTab(t);renderPage(t)},close:async(t)=>{closePreviewFrame(t);delete tabs[t];if(activePage===t)renderPage(null)}},
 settings:{get:async()=>clone(config),save:async(v)=>{const next=String(v.key||'').trim();if(next&&!v.clearKey){if(/\s/.test(next))throw Error('Paste a valid OpenRouter key without spaces.');await routerRequest('/key',null,next);sessionKey=next;}else if(v.clearKey)sessionKey='';config={endpoint:ORIGIN,model:v.model.startsWith('demo/')?'openrouter/auto':v.model,hasKey:!!sessionKey,encrypted:false};save('config',{endpoint:ORIGIN,model:config.model});return clone(config)}},
 router:{catalog:async(force)=>{try{return await getLiveModels(force)}catch(e){if(sessionKey)throw e;return {data:models,fetchedAt:Date.now(),live:false}}},endpoints:async(model)=>{if(model.startsWith('demo/'))return {data:[]};const m=model.split('/');if(m.length!==2)return {data:[]};const result=await routerRequest('/models/'+m.map(encodeURIComponent).join('/')+'/endpoints');return {data:(result.data?.endpoints||[]).map(e=>({name:e.provider_name||e.name||e.tag,tag:e.tag||e.provider_name,tools:Array.isArray(e.supported_parameters)?e.supported_parameters.includes('tools'):null})).filter(e=>e.tag)}}},
 cloud:{config:async()=>({endpoint:cloudEndpoint||(hostedGateway?location.origin:''),hasKey:!!cloudAccess&&cloudHealthy,encrypted:false}),configure:async(v)=>{const ep=validateGateway(v.endpoint);if(ep!==location.origin||!hostedGateway)throw Error('Open the hosted workspace at this HTTPS URL before connecting. Use Open hosted workspace.');if(v.clearKey){cloudAccess='';cloudHealthy=false;cloudEndpoint=ep;return {endpoint:ep,hasKey:false,encrypted:false}}const token=String(v.token||cloudAccess).trim();if(token.length<32)throw Error('Enter the control plane token (at least 32 characters).');const info=await cloudRequest('/v1/health',null,token,ep);if(info.provider!=='e2b'||!info.ok)throw Error('This is not an AdaptAI E2B control plane.');cloudEndpoint=ep;cloudAccess=token;cloudHealthy=true;return {endpoint:ep,hasKey:true,encrypted:false}},health:async()=>cloudRequest('/v1/health'),create:async(v)=>{if(!cloudHealthy||!cloudAccess)throw Error('Connect a real E2B gateway first.');const item=newProject({id:id(),name:v.repo,root:'cloud://'+v.repo,kind:'cloud',repo:v.repo,base:v.base,conversationId:v.conversationId,cloudEndpoint,environment:{state:'unknown',error:'Provisioning response not yet confirmed.'}});const p=proj(item.id);try{p.environment=await cloudRequest('/v1/sessions',{id:v.conversationId,repo:v.repo,base:v.base})}catch(e){p.environment={state:'unknown',error:e.message+' Check status before creating another session.'}}persist();return clone(p)},action:async(p,a)=>{if(a==='terminate'&&!confirm('Permanently destroy this cloud workspace? Uncommitted remote files may be lost.'))return clone(proj(p).environment);const result=await remote(p,a);proj(p).environment=result;persist();return result}},
-ai:{complete:async({messages,route,agent})=>{if(sessionKey)return runLiveChat(messages,route);await wait(650);const last=messages.at(-1),asked=String(last?.content||'');const result='[Demo response — no model request sent]\n\nI can help explore the project, plan an implementation, and review changes. In this browser preview, the Files, Terminal and Changes tabs contain sample data. Try opening README.md, attaching it to a conversation, or using the model selector to configure fallback routing.';if(agent&&last?.role==='user'&&asked.toLowerCase().includes('inspect'))return {role:'assistant',content:'[Demo] I can request a file listing for this workspace.',tool_calls:[{id:id(),type:'function',function:{name:'list_files',arguments:'{"path":""}'}}],requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:60,completion:20,total:80,cost:0}};return {role:'assistant',content:result,requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:Math.ceil(asked.length/4),completion:80,total:Math.ceil(asked.length/4)+80,cost:0}}},tool:async(p,name)=>confirm('Approve simulated '+name+'? No real tool executes.')?entries(p):{error:'Declined'}}
+ai:{complete:async({messages,route,agent})=>{if(sessionKey)return runLiveChat(messages,route);await wait(650);const last=messages.at(-1),asked=String(last?.content||'');const result='[Demo response — no model request sent]\n\nI can help explore the project, plan an implementation, and review changes. In this browser preview, the Open a local folder through the Files tab, or connect a cloud workspace for real terminal and Git tools. Connect OpenRouter for live responses.';if(agent&&last?.role==='user'&&asked.toLowerCase().includes('inspect'))return {role:'assistant',content:'[Demo] I can request a file listing for this workspace.',tool_calls:[{id:id(),type:'function',function:{name:'list_files',arguments:'{"path":""}'}}],requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:60,completion:20,total:80,cost:0}};return {role:'assistant',content:result,requestedModel:route.model,gateway:route.gateway,usage:{model:route.model,provider:'Simulated',prompt:Math.ceil(asked.length/4),completion:80,total:Math.ceil(asked.length/4)+80,cost:0}}},tool:async(p,name)=>confirm('Approve simulated '+name+'? No real tool executes.')?entries(p):{error:'Declined'}}
 };
 
 })();</script><script>'use strict';
@@ -354,7 +388,7 @@ function persistChats(){setStored('adaptai.chats',chats);setStored('adaptai.chat
 function editorSet(){const key=projectId||'none';if(!editorSets.has(key))editorSets.set(key,{docs:new Map(),active:null});return editorSets.get(key);}
 function selectedDoc(){const set=editorSet();return set.docs.get(set.active);}
 function activeTab(){return browserTabs.find(t=>t.id===activeBrowser);}
-function currentTerm(){if(!projectId)return null;if(!terminals.has(projectId))terminals.set(projectId,{text:'AdaptAI shell ready. Cloud sessions run on Linux; local sample projects are demonstrations.\n',id:null,history:[]});return terminals.get(projectId);}
+function currentTerm(){if(!projectId||activeProject()?.kind!=='cloud')return null;if(!terminals.has(projectId))terminals.set(projectId,{text:'AdaptAI cloud shell ready.\n',id:null,history:[]});return terminals.get(projectId);}
 function renderHeader(){
   const p=activeProject();
   $('workspaceTitle').textContent=p?p.name:'Personal workspace';
@@ -363,11 +397,11 @@ function renderHeader(){
   $('dockProject').textContent=p?p.name:'No project';
   $('contextChip').replaceChildren(el('span','dot '+(p?'green':'')),document.createTextNode(p?p.name:' No project selected'));
   $('terminalRoot').textContent=p?p.root:'Select a project';
-  $('terminalName').textContent=p?.kind==='cloud'?'Cloud shell · Linux':'Local shell';
+  $('terminalName').textContent=p?.kind==='cloud'?'Cloud shell · Linux':'Local terminal unavailable in browser';
   $('workspaceIcon').textContent=p?.kind==='cloud'?'☁':'◫';renderCloudControls();
-  $('termCommand').disabled=!p;
-  $('runCommand').disabled=!p||!!currentTerm()?.id;
-  $('agentToggle').disabled=!p||busy||provider.hasKey;
+  $('termCommand').disabled=!p||p.kind!=='cloud';
+  $('runCommand').disabled=!p||p.kind!=='cloud'||!!currentTerm()?.id;
+  $('agentToggle').disabled=true;
 }
 function renderProjects(){
   const container=$('projectList');container.replaceChildren();
@@ -432,7 +466,7 @@ function renderMessages(){
   if(busy&&c?.id===busyChat)container.append(el('div','message tool','AdaptAI is working…'));
   container.scrollTop=container.scrollHeight;
 }
-async function addProject(){const p=await api.projects.add();if(!p)return;projects=await api.projects.list();await switchProject(p.id);notify('Opened '+p.name);}
+async function addProject(importOnly=false){const p=await (importOnly?api.projects.import():api.projects.add());if(!p)return;projects=await api.projects.list();await switchProject(p.id);await setPane('files');notify('Opened '+p.name+(p.readOnly?' (read-only import)':' · local files'));}
 async function switchProject(id,{keepChat=false}={}){
   if(id&&!projects.some(p=>p.id===id))id=null;
   if(id===projectId){renderHeader();renderProjects();return;}
@@ -456,7 +490,7 @@ function getOrCreateChat(prompt){
 function renderAttachments(){const box=$('attachments');box.replaceChildren();for(const a of attachments){const tag=el('div','attach-pill',a.path+' ');tag.append(button('×',()=>{attachments=attachments.filter(v=>v!==a);renderAttachments();},'Remove attachment'));box.append(tag);}}
 function attachFile(){const doc=selectedDoc();if(!doc){notify('Open a file in the editor first.',true);return;}attachments=attachments.filter(a=>a.path!==doc.path);attachments.push({path:doc.path,text:doc.text.slice(0,40000)});renderAttachments();notify('File context added to the next message.');}
 let busyChat=null;
-function setBusy(value,id=null){busy=value;busyChat=id;$('sendBtn').disabled=value;$('agentToggle').disabled=value||!projectId||provider.hasKey;$('promptInput').disabled=value;$('modelLabel').disabled=value;renderMessages();}
+function setBusy(value,id=null){busy=value;busyChat=id;$('sendBtn').disabled=value;$('agentToggle').disabled=true;$('promptInput').disabled=value;$('modelLabel').disabled=value;renderMessages();}
 function usableMessage(m,route){
   if(m.role==='error')return null;
   if(m.role==='tool')return {role:'tool',tool_call_id:m.tool_call_id,content:m.content};
@@ -464,7 +498,7 @@ function usableMessage(m,route){
 }
 async function sendPrompt(text){
   if(busy||!text.trim())return;
-  const routing=effectiveRoute(),agent=!provider.hasKey&&$('agentToggle').checked&&!!projectId;
+  const routing=effectiveRoute(),agent=false;
   if(agent&&isRouter()){
     const unsupported=[routing.model,...routing.fallbacks].filter(id=>modelInfo(id)?.tools===false);
     if(unsupported.length)throw Error('Choose tool-capable models or disable Agent tools: '+unsupported.join(', '));
@@ -526,7 +560,7 @@ function renderRouteSummary(){
   $('modelLabel').title=route.model+' · '+(route.provider||'Automatic provider')+' · '+toolsText(m?.tools)+(route.fallbacks.length?' · Fallbacks: '+route.fallbacks.join(', '):'');
   $('providerState').textContent=isRouter()?(provider.hasKey?'OpenRouter · live':'Connect OpenRouter'):(provider.hasKey?'Demo provider':provider.endpoint?.includes('localhost')?'Local provider':'No API key configured');
 }
-function applyProvider(){renderRouteSummary();$('previewMode').textContent=provider.hasKey?'LIVE AI · PREVIEW':'DEMO MODE';$('agentToggle').disabled=!projectId||busy||provider.hasKey;if(provider.hasKey)$('agentToggle').checked=false;if(isRouter())loadCatalog(false);}
+function applyProvider(){renderRouteSummary();$('previewMode').textContent=provider.hasKey?'LIVE AI · PREVIEW':'DEMO MODE';$('agentToggle').disabled=true;if(provider.hasKey)$('agentToggle').checked=false;if(isRouter())loadCatalog(false);}
 async function loadCatalog(force=false){
   if(catalogLoading)return;
   catalogLoading=true;catalogError='';if(routeDraft)renderCatalog();
@@ -795,13 +829,13 @@ function renderEditor(){
     const row=el('div','editor-tab'+(set.active===d.path?' active':''));
     row.append(button((d.text!==d.saved?'● ':'')+d.path.split('/').at(-1),()=>{set.active=d.path;renderEditor();safe(renderTree);},d.path),button('×',async()=>{if(d.text!==d.saved&&await ask('Discard unsaved edits?','Type DISCARD to close without saving.','')!=='DISCARD')return;set.docs.delete(d.path);if(set.active===d.path)set.active=[...set.docs.keys()].at(-1)||null;renderEditor();await renderTree();},'Close file'));container.append(row);
   }
-  const d=selectedDoc();$('editorPath').textContent=d?.path||'No file selected';$('editorEmpty').classList.toggle('hidden',!!d);$('editorText').classList.toggle('hidden',!d);$('saveFile').disabled=!d||d.text===d.saved;
+  const d=selectedDoc();$('editorPath').textContent=d?.path||'No file selected';$('editorEmpty').classList.toggle('hidden',!!d);$('editorText').classList.toggle('hidden',!d);$('saveFile').disabled=!d||d.text===d.saved||!!activeProject()?.readOnly;$('editorText').readOnly=!!activeProject()?.readOnly;$('newFile').disabled=!projectId||!!activeProject()?.readOnly;$('newFolder').disabled=!projectId||!!activeProject()?.readOnly;
   if(d&&$('editorText').value!==d.text)$('editorText').value=d.text;
   $('editorStatus').textContent=d?(d.text!==d.saved?'Unsaved changes':'Saved · '+d.text.split('\n').length+' lines'):'Text editor';
 }
-async function saveFile(){const d=selectedDoc();if(!d)return;const pid=projectId;const text=d.text;await api.files.write(pid,d.path,text,d.saved);d.saved=text;renderEditor();notify('Saved '+d.path);}
+async function saveFile(){const d=selectedDoc();if(!d)return;if(activeProject()?.readOnly)throw Error('Imported folders are read-only. Open with folder access to save changes.');const pid=projectId;const text=d.text;await api.files.write(pid,d.path,text,d.saved);d.saved=text;renderEditor();notify('Saved '+d.path);}
 function renderTerminal(){
-  const t=currentTerm();$('terminalOutput').textContent=t?.text||'AdaptAI local terminal\nOpen a project to run commands in its directory.\n';$('terminalOutput').scrollTop=$('terminalOutput').scrollHeight;
+  const t=currentTerm();$('terminalOutput').textContent=t?.text||'Use a cloud session for real Linux commands. Local shell access requires AdaptAI Desktop.\n';$('terminalOutput').scrollTop=$('terminalOutput').scrollHeight;
   $('termCommand').disabled=!t||!!t.id;$('runCommand').disabled=!t||!!t.id;$('stopTerm').disabled=!t?.id;$('termInputForm').classList.toggle('hidden',!t?.id);
   $('termStatus').textContent=t?.id?'Command running · stdin available':'One command at a time · command history with ↑ / ↓';
 }
@@ -821,7 +855,7 @@ function renderGit(){
   const select=$('branchSelect');select.replaceChildren(el('option','','Switch branch…'));select.firstChild.value='';
   for(const b of d?.branches||[]){const o=el('option','',b);o.value=b;select.append(o);}
   for(const id of ['newBranch','branchSelect','stageAll','unstageAll','reviewDiff'])$(id).disabled=!d;
-  $('initGit').disabled=!projectId;
+  $('initGit').disabled=true;
 }
 async function refreshGit(){
   if(!projectId){gitData=null;renderGit();return;}
@@ -856,19 +890,31 @@ async function updateCloud(action,quiet=false){
   }catch(e){if(!quiet)throw e;}
   finally{cloudBusy=false;renderCloudControls();}
 }
+let pendingCloudProject=null;
+const publicCloudPreview=()=>['rawcdn.githack.com','raw.githack.com','htmlpreview.github.io'].includes(location.hostname);
 async function openCloudConfig(){
   await api.browser.reset();cloudConfig=await api.cloud.config();
-  $('cloudEndpoint').value=cloudConfig.endpoint||'';$('cloudToken').disabled=['rawcdn.githack.com','raw.githack.com','htmlpreview.github.io'].includes(location.hostname);
+  const preview=publicCloudPreview(),connected=cloudConfig.hasKey;
+  $('cloudEndpoint').value=preview?'':location.origin;$('cloudEndpoint').readOnly=!preview;
+  $('cloudCredentials').classList.toggle('hidden',preview);$('cloudToken').disabled=preview;
+  $('cloudFirstTime').classList.toggle('hidden',!preview);$('cloudClearRow').classList.toggle('hidden',!connected);
+  $('cloudSetupTitle').textContent=preview?'Set up cloud workspaces':'Connect to your cloud workspace';
+  $('cloudSetupHeadline').textContent=connected?'Connected':'Not connected';
+  $('cloudSetupNotice').classList.toggle('connected',connected);
+  $('cloudSetupCopy').textContent=preview?'This public preview cannot create real Linux environments until your private gateway is deployed.':connected?'Your gateway is ready. You can create a real Linux session.':'Enter your workspace access token to connect to this gateway.';
+  $('cloudConnectHeading').textContent=preview?'Already have a gateway?':'Your gateway';
+  $('cloudConnectBtn').textContent=preview?'Open hosted workspace ↗':connected?'Continue':'Connect and continue';
   $('cloudToken').value='';$('cloudClearKey').checked=false;
-  $('cloudConfigStatus').textContent=(cloudConfig.hasKey?'Live gateway connected. ':'Access token required. ')+(cloudConfig.encrypted?'System encryption available.':'Token stays in tab memory until reload or clear.');
+  $('cloudConfigStatus').textContent=connected?'Access token is held for this tab only.':'';
   await openDialog($('cloudConfigDialog'));
 }
 async function openCloudLaunch(p=null){
   if(busy||cloudBusy)throw Error('Wait for the active operation to finish.');
   cloudConfig=await api.cloud.config();
+  if(!cloudConfig.hasKey){pendingCloudProject=p;await openCloudConfig();return;}
   $('cloudRepo').value=p?.repo||'';$('cloudBase').value=p?.base||'';$('cloudConsent').checked=false;
-  $('cloudLaunchStatus').textContent=cloudConfig.hasKey?'Connected to live E2B gateway. Ready to provision.':'Configure the control plane before provisioning.';
-  $('cloudProvision').disabled=!cloudConfig.hasKey;
+  $('cloudLaunchStatus').textContent='Connected to E2B · ready to create an isolated session.';
+  $('cloudProvision').disabled=false;
   await openDialog($('cloudLaunchDialog'));
 }
 async function switchDialog(from,to){
@@ -902,19 +948,28 @@ setInterval(()=>{if(activeProject()?.kind==='cloud'&&!cloudPolling&&!cloudBusy){
 function bind(id,fn){$(id).addEventListener('click',()=>safe(fn));}
 function submit(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();safe(fn);});}
 bind('cloudLaunchBtn',()=>openCloudLaunch());
-bind('cloudSettings',()=>switchDialog('settingsDialog',openCloudConfig));bind('openCloudGateway',()=>{const u=new URL($('cloudEndpoint').value);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Enter a valid HTTPS gateway URL.');window.open(u.origin,'_blank','noopener,noreferrer');});$('cloudConfigDialog').addEventListener('close',()=>{$('cloudToken').value='';});
+bind('cloudSettings',()=>switchDialog('settingsDialog',openCloudConfig));$('cloudConfigDialog').addEventListener('close',()=>{$('cloudToken').value='';});
 bind('cloudLaunchSettings',()=>switchDialog('cloudLaunchDialog',openCloudConfig));
 for(const [id,action] of [['cloudRefresh','status'],['cloudResume','resume'],['cloudPause','pause'],['cloudTerminate','terminate']])bind(id,()=>updateCloud(action));
 bind('cloudAudit',openCloudAudit);
 submit('cloudConfigForm',async()=>{
-  cloudConfig=await api.cloud.configure({endpoint:$('cloudEndpoint').value,token:$('cloudToken').value,clearKey:$('cloudClearKey').checked});
-  $('cloudToken').value='';
-  try{const info=await api.cloud.health();$('cloudConfigStatus').textContent='Connected · '+info.provider+' · '+info.maxActive+' active environments · '+info.idleMinutes+' minute idle pause'+(info.networkEnabled?' · network enabled':' · network disabled');notify('Cloud control plane connected.');}
-  catch(e){$('cloudConfigStatus').textContent='Saved, but connection check failed: '+errText(e);notify('Cloud connection not verified.',true);}
+  if(publicCloudPreview()){const u=new URL($('cloudEndpoint').value);if(u.username||u.password||u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Enter your dedicated HTTPS gateway address.');window.open(u.origin,'_blank','noopener,noreferrer');return;}
+  const b=$('cloudConnectBtn'),status=$('cloudConfigStatus');b.disabled=true;status.textContent='Checking your connection…';
+  try{
+    const clear=$('cloudClearKey').checked;
+    cloudConfig=await api.cloud.configure({endpoint:$('cloudEndpoint').value,token:$('cloudToken').value,clearKey:clear});
+    $('cloudToken').value='';
+    if(clear){closeDialog($('cloudConfigDialog'));notify('Disconnected from cloud workspace. Existing sessions may still be running.');return;}
+    const info=await api.cloud.health();
+    if(!info.ok)throw Error('Gateway health check failed.');
+    notify('Connected to E2B · '+info.maxActive+' active environment limit.');
+    const p=pendingCloudProject;pendingCloudProject=null;await switchDialog('cloudConfigDialog',()=>openCloudLaunch(p));
+  }catch(e){status.textContent=errText(e);notify('Connection failed. Check the workspace access token and server.',true);}
+  finally{b.disabled=false;}
 });
 submit('cloudLaunchForm',provisionCloud);
 
-for(const id of ['addProject','openProjectTop'])bind(id,addProject);
+for(const id of ['addProject','openProjectTop'])bind(id,()=>addProject());bind('importFolder',()=>addProject(true));
 for(const id of ['settingsBtn','footerSettings'])bind(id,openSettings);
 bind('modelLabel',openRouting);bind('usageMeter',openUsage);bind('providerState',openSettings);$('settingsDialog').addEventListener('close',()=>{$('providerKey').value='';});
 bind('openRouterPreset',()=>{$('providerUrl').value='https://openrouter.ai/api/v1';$('providerModel').value='openrouter/auto';});
